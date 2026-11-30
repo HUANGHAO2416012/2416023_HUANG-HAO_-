@@ -56,6 +56,7 @@ struct LevelData
 class Config
 {
 public:
+
     // ---- 定数：画面サイズ ----
     static constexpr float SCREEN_W = 1280.0f; // 画面幅
     static constexpr float SCREEN_H = 720.0f;  // 画面高さ
@@ -78,7 +79,7 @@ public:
     static constexpr int BUTTON_Y2 = 680;
 
     // ---- 定数：ポータル当たり判定 ----
-    static constexpr float PORTAL_COLLISION_SCALE = 0.2f;  // 表示サイズに対する比率
+    static constexpr float PORTAL_COLLISION_SCALE = 0.8f;  // 表示サイズに対する比率
     static constexpr float COLLISION_OFFSET_X = 40.0f; // 表示位置から右へずらす量
 
     // ---- 定数：レベル ----
@@ -103,4 +104,9 @@ public:
     static LevelData LEVELS[LEVEL_COUNT];      // 各ステージの初期化データ
     static bool      LEVEL_UNLOCKED[LEVEL_COUNT]; // 解放状況フラグ
     static int       LEVEL_STARS[LEVEL_COUNT];    // ステージごとの獲得スター数
+
+    // ---- 弾球物理演算用の定数 ----
+    static constexpr float GRAVITY = 0.15f;          // 重力（小さめに設定し、ボールが高く跳ねるようにする）
+    static constexpr float BOUNCE_FACTOR = 0.95f;    // 反発係数（高めに設定し、エネルギー損失を減らす）
+    static constexpr float LAUNCH_SPEED = 22.0f;     // 初速度（高めに設定し、より高く飛べるようにする）
 };

@@ -319,7 +319,6 @@ void Screens::UpdatePlaying(void)
         return;
     }
 
-    // ポーズボタン（マウス用）
     UI::UpdateButton(Buttons::btnPauseTop);
     if (Buttons::btnPauseTop.clicked)
     {
@@ -327,7 +326,6 @@ void Screens::UpdatePlaying(void)
         return;
     }
 
-    // ---- カウントダウン中はゲーム進行を止める ----
     if (Game::countdownTimer > 0.0f)
     {
         Game::countdownTimer -= FRAME_TIME;
@@ -337,68 +335,62 @@ void Screens::UpdatePlaying(void)
     Game::levelTimer += FRAME_TIME;
 
     // ========================================================
-    // 時間倍率の決定（照準中は極限までスローにする）
-    // ========================================================
-    float ts = Game::hud.GetTimeScale();
-
-    if (Game::player.IsAiming())
-    {
-        ts = 0.05f; // 照準中は超スローモーション（弾丸時間）
-    }
-
-    // ========================================================
-    // 照準と発射のロジック
+    // 時間倍率の決定（照準中 or スペースキー押下でスロー）
     // ========================================================
     bool spacePressed = (CheckHitKey(KEY_INPUT_SPACE) != 0);
 
+    // HUDを更新（マウスによる時間減速ボタンの入力を反映）
+    Game::hud.Update();
+    float ts = Game::hud.GetTimeScale();
+
+    // 照準中、またはスペースキーを押している間は超スローモーション（弾丸時間）
+    if (Game::player.IsAiming() || spacePressed)
+    {
+        ts = 0.05f;
+    }
+
+    // ========================================================
+    // 照準と発射のロジック（開局時のみ）
+    // ========================================================
     if (Game::player.IsAiming())
     {
-        // 上下キーで照準を調整（1フレームあたり2度）
         if (CheckHitKey(KEY_INPUT_UP))   Game::player.AddAimAngle(-2.0f);
         if (CheckHitKey(KEY_INPUT_DOWN)) Game::player.AddAimAngle(2.0f);
 
-        // スペースキーで発射！
         if (spacePressed)
         {
-            Game::player.SetAiming(false); // 照準解除
-
-            // 角度（度）をラジアンに変換し、初速度を設定
+            Game::player.SetAiming(false);
             const float rad = Game::player.GetAimAngle() * (Player::PI / 180.0f);
-            constexpr float LAUNCH_SPEED = 15.0f;
-
-            Game::player.SetVelocity(cosf(rad) * LAUNCH_SPEED, sinf(rad) * LAUNCH_SPEED);
+            Game::player.SetVelocity(cosf(rad) * Config::LAUNCH_SPEED,
+                sinf(rad) * Config::LAUNCH_SPEED);
         }
     }
     else
     {
-        // 移動中はプレイヤーの物理演算を実行
-        bool hitWall = Game::UpdatePlayer(ts);
-
-        // 壁に当たった、または停止したら照準モードに戻す
-        if (hitWall)
+        bool isDead = Game::UpdatePlayer(ts);
+        if (isDead)
         {
-            Game::player.Stop();
-            Game::player.SetAiming(true);
+            Game::currentScore = Game::SCORE_OVER;
+            Game::gameState = STATE_OVER;
+            return;
         }
     }
 
-    // ========================================================
-    // 共通の更新処理
-    // ========================================================
+    // 共通の更新
     Game::UpdateCamera();
     Game::background.Update(ts, Game::cameraX);
     Game::player.Update();
-
-    for (auto& t : Game::traps)
-    {
-        t.Update(ts);
-    }
+    for (auto& t : Game::traps) t.Update(ts);
 
     Game::soundManager.PlayBgm(Game::bgmGameHandle);
     Game::UpdateBgmPitch(ts);
 
-    // ---- クリア判定 ----
-    float cx = Game::portal.GetX() + Config::COLLISION_OFFSET_X;
+    // ========================================================
+    // ★ 修正：クリア判定
+    // 縦型ピンボールになったため、X軸のオフセットは不要。
+    // 判定サイズも Config の定数（1.0f推奨）に合わせる。
+    // ========================================================
+    float cx = Game::portal.GetX();
     float cw = Game::portal.GetWidth() * Config::PORTAL_COLLISION_SCALE;
     float ch = Game::portal.GetHeight() * Config::PORTAL_COLLISION_SCALE;
 
@@ -406,7 +398,7 @@ void Screens::UpdatePlaying(void)
         Game::player.GetX(), Game::player.GetY(), Game::player.GetRadius(),
         cx, Game::portal.GetY(), cw, ch))
     {
-        // ... 这里保留你原来写的计分和算星逻辑 ...
+        // クリア処理（既存のまま）
         Game::finalTime = Game::levelTimer;
         Game::currentScore = Game::SCORE_BASE - static_cast<int>(Game::levelTimer) * Game::SCORE_PENALTY_PER_SEC;
         if (Game::currentScore < 0) Game::currentScore = 0;
@@ -427,7 +419,7 @@ void Screens::UpdatePlaying(void)
         return;
     }
 
-    // ---- ゲームオーバー判定 ----
+    // ゲームオーバー判定
     for (auto& t : Game::traps)
     {
         if (t.CheckHit(Game::player.GetX(), Game::player.GetY(), Game::player.GetRadius()))

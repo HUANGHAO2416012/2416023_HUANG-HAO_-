@@ -19,7 +19,8 @@ LevelData Config::LEVELS[Config::LEVEL_COUNT] = {
     // ---------------------------------------------------------------------
     {
         200.0f, 300.0f,                         // playerX, playerY
-        1500.0f, 300.0f, 120.0f, 200.0f,        // portalX, portalY, portalW, portalH
+
+        1000.0f, 300.0f, 120.0f, 200.0f,        // portalX, portalY, portalW, portalH
         {
         // type, x, y, 腕の長さ(p1), 速度(p2), 半径(p3)
         { TRAP_ROTATE, 650.0f, 300.0f, 150.0f, 0.03f, 30.0f }

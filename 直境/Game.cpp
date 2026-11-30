@@ -76,72 +76,68 @@ bool Game::CheckCircleRect(float cx, float cy, float r,
 }
 
 // ============================================================
-// プレイヤーの更新（右方向への自動移動）
+// プレイヤーの更新（重力・壁反射を含むピンボール物理）
 // ============================================================
 bool Game::UpdatePlayer(float timeScale)
 {
-    // 速度がほぼゼロの場合は移動していないとみなす
+    // 完全に停止している場合
     if (!player.IsMoving())
     {
-        return true; // 停止状態なら照準モードへ戻すトリガーを返す
+        return true;
     }
 
     float vx = player.GetVX();
     float vy = player.GetVY();
 
-    // 時間倍率（timeScale）を掛けて座標を更新（スロー時は移動距離が減る）
+    // 1. 重力の適用
+    vy += Config::GRAVITY * timeScale;
+
+    // 2. 座標の更新
     float nextX = player.GetX() + vx * timeScale;
     float nextY = player.GetY() + vy * timeScale;
 
-    // 空気抵抗（毎フレーム速度を少しずつ減衰させる）
-    constexpr float DAMPING = 0.99f;
-    vx *= DAMPING;
-    vy *= DAMPING;
+    // 3. 空気抵抗（横方向の減速：0.998f だとかなり長く転がる）
+    vx *= 0.998f;
 
-    bool hitWall = false; // 壁に衝突したかどうかのフラグ
+    const float radius = player.GetRadius();
 
-    // ---- 上下の壁判定（画面の端から 50px の位置） ----
-    constexpr float TOP_BOUND = 50.0f;
-    constexpr float BOTTOM_BOUND = Config::SCREEN_H - 50.0f;
-
-    if (nextY < TOP_BOUND)
+    // ---- 左右の壁判定 ----
+    if (nextX - radius < 0.0f)
     {
-        nextY = TOP_BOUND;
-        vy = -vy * 0.8f; // 反発係数 0.8 で跳ね返る
-        hitWall = true;
+        nextX = radius;
+        vx = -vx * Config::BOUNCE_FACTOR;
     }
-    else if (nextY > BOTTOM_BOUND)
+    else if (nextX + radius > Config::SCREEN_W)
     {
-        nextY = BOTTOM_BOUND;
-        vy = -vy * 0.8f;
-        hitWall = true;
+        nextX = Config::SCREEN_W - radius;
+        vx = -vx * Config::BOUNCE_FACTOR;
     }
 
-    // ---- 左側の壁判定（カメラの左端から 50px の位置） ----
-    // プレイヤーが画面外に飛んで行かないよう、カメラ基準で制限をかける
-    constexpr float LEFT_BOUND_MARGIN = 50.0f;
-    if (nextX - cameraX < LEFT_BOUND_MARGIN)
+    // ---- 上部の壁判定（天井） ----
+    if (nextY - radius < 0.0f)
     {
-        nextX = cameraX + LEFT_BOUND_MARGIN;
-        vx = -vx * 0.8f; // 壁に当たって右へ跳ね返る
-        hitWall = true;
+        nextY = radius;
+        vy = -vy * Config::BOUNCE_FACTOR;
+    }
+    // ---- 下部の壁判定（底） ----
+    else if (nextY + radius > Config::SCREEN_H)
+    {
+        nextY = Config::SCREEN_H - radius;
+        vy = -vy * Config::BOUNCE_FACTOR;
     }
 
-    // ---- 速度低下の判定 ----
-    // 速度の二乗が極端に小さくなったら、停止させて照準モードに戻す
-    constexpr float STOP_THRESHOLD = 4.0f; // 速度の閾値
-    if (vx * vx + vy * vy < STOP_THRESHOLD)
-    {
-        vx = 0.0f;
-        vy = 0.0f;
-        hitWall = true;
-    }
-
-    // 計算した新しい位置と速度をプレイヤーに反映
     player.SetPosition(nextX, nextY);
     player.SetVelocity(vx, vy);
 
-    return hitWall;
+    // 4. 速度がほぼゼロになったらゲームオーバー（動けなくなるため）
+    // ※底に落ちて完全に止まった場合も含む
+    if (vx * vx + vy * vy < 1.0f)
+    {
+        player.Stop();
+        return true;
+    }
+
+    return false; // まだ動いている
 }
 
 // ============================================================
