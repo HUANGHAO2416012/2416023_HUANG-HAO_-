@@ -106,7 +106,7 @@ public:
     static int       LEVEL_STARS[LEVEL_COUNT];    // ステージごとの獲得スター数
 
     // ---- 弾球物理演算用の定数 ----
-    static constexpr float GRAVITY = 0.15f;          // 重力（小さめに設定し、ボールが高く跳ねるようにする）
+    static constexpr float GRAVITY = 0.0f;          // 重力（小さめに設定し、ボールが高く跳ねるようにする）
     static constexpr float BOUNCE_FACTOR = 0.95f;    // 反発係数（高めに設定し、エネルギー損失を減らす）
-    static constexpr float LAUNCH_SPEED = 22.0f;     // 初速度（高めに設定し、より高く飛べるようにする）
+    static constexpr float LAUNCH_SPEED = 18.0f;     // 初速度（高めに設定し、より高く飛べるようにする）
 };

@@ -80,7 +80,6 @@ bool Game::CheckCircleRect(float cx, float cy, float r,
 // ============================================================
 bool Game::UpdatePlayer(float timeScale)
 {
-    // 完全に停止している場合
     if (!player.IsMoving())
     {
         return true;
@@ -89,55 +88,46 @@ bool Game::UpdatePlayer(float timeScale)
     float vx = player.GetVX();
     float vy = player.GetVY();
 
-    // 1. 重力の適用
-    vy += Config::GRAVITY * timeScale;
+    // 横方向の空気抵抗（減速）
+    vx *= 0.999f;
+    vy *= 0.999f;
 
-    // 2. 座標の更新
+    // 右方向への微力な推進力（左の壁で永久に往復するのを防ぐ）
+    constexpr float BASE_PUSH = 0.2f; // 从 0.1f 提升到 0.2f
+    if (vx < BASE_PUSH) vx += BASE_PUSH;
+
     float nextX = player.GetX() + vx * timeScale;
     float nextY = player.GetY() + vy * timeScale;
-
-    // 3. 空気抵抗（横方向の減速：0.998f だとかなり長く転がる）
-    vx *= 0.998f;
-
     const float radius = player.GetRadius();
 
-    // ---- 左右の壁判定 ----
-    if (nextX - radius < 0.0f)
-    {
-        nextX = radius;
-        vx = -vx * Config::BOUNCE_FACTOR;
-    }
-    else if (nextX + radius > Config::SCREEN_W)
-    {
-        nextX = Config::SCREEN_W - radius;
-        vx = -vx * Config::BOUNCE_FACTOR;
-    }
-
-    // ---- 上部の壁判定（天井） ----
-    if (nextY - radius < 0.0f)
-    {
+    // ---- 上下の壁判定 ----
+    if (nextY - radius < 0.0f) {
         nextY = radius;
         vy = -vy * Config::BOUNCE_FACTOR;
     }
-    // ---- 下部の壁判定（底） ----
-    else if (nextY + radius > Config::SCREEN_H)
-    {
+    else if (nextY + radius > Config::SCREEN_H) {
         nextY = Config::SCREEN_H - radius;
         vy = -vy * Config::BOUNCE_FACTOR;
     }
 
+    // ---- 左側の壁判定 ----
+    if (nextX - radius < 0.0f) {
+        nextX = radius;
+        vx = -vx * Config::BOUNCE_FACTOR;
+    }
+    // ※右側は壁を作らない（画面外まで飛べるようにする。カメラが追従）
+
     player.SetPosition(nextX, nextY);
     player.SetVelocity(vx, vy);
 
-    // 4. 速度がほぼゼロになったらゲームオーバー（動けなくなるため）
-    // ※底に落ちて完全に止まった場合も含む
+    // 速度がほぼゼロになったら停止
     if (vx * vx + vy * vy < 1.0f)
     {
         player.Stop();
         return true;
     }
 
-    return false; // まだ動いている
+    return false;
 }
 
 // ============================================================
