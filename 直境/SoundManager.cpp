@@ -1,9 +1,10 @@
-#include "Sound.h"
+#include "SoundManager.h"
 #include "config.h"
 
-
+// コンストラクタ：メンバ変数の初期化
 SoundManager::SoundManager()
     : currentBgmHandle_(-1)
+    , currentFreq_(0) // ★ 追加：初期化
 {
 }
 
@@ -33,10 +34,12 @@ void SoundManager::PlayBgm(int handle)
     // 音量の設定
     ChangeVolumeSoundMem(DEFAULT_VOLUME, currentBgmHandle_);
 
-    // ★ 修正点：ピッチ（周波数）を通常の基準値に戻す
-    SetFrequencySoundMem(BASE_FREQUENCY * NORMAL_PITCH, currentBgmHandle_);
+    // ピッチ（周波数）を通常の基準値に戻す
+    int normalFreq = static_cast<int>(BASE_FREQUENCY * NORMAL_PITCH);
+    SetFrequencySoundMem(normalFreq, currentBgmHandle_);
+    currentFreq_ = normalFreq; // 記憶を更新
 
-    // ループ再生（DX_SOUND_PLAYTYPE_LOOP）
+    // ★ これが抜けていました！ループ再生を開始する
     PlaySoundMem(currentBgmHandle_, DX_PLAYTYPE_LOOP);
 }
 
@@ -53,7 +56,16 @@ void SoundManager::SetBgmPitch(float pitch)
 {
     if (currentBgmHandle_ == -1) return;
 
-    // ピッチ（周波数）を変更する
-    // ※注意：ファイルの元の周波数が 44100Hz でない場合、音程がずれる可能性があります。
-    SetFrequencySoundMem(static_cast<int>(BASE_FREQUENCY * pitch), currentBgmHandle_);
+    // 目標とする周波数を計算
+    int targetFreq = static_cast<int>(BASE_FREQUENCY * pitch);
+
+    // ★ 修正：前回と同じ周波数なら、APIを呼ばずにスキップする（防振・最適化）
+    if (targetFreq == currentFreq_)
+    {
+        return;
+    }
+
+    // 周波数を変更し、記憶する
+    SetFrequencySoundMem(targetFreq, currentBgmHandle_);
+    currentFreq_ = targetFreq;
 }

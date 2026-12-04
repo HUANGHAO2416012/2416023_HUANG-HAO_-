@@ -7,7 +7,7 @@
 // ============================================================
 class SoundManager
 {
-    
+   
 public:
 
     // マジックナンバーの排除
@@ -36,5 +36,6 @@ public:
 private:
 
     int currentBgmHandle_;
+    int currentFreq_; // 現在設定されている周波数を記憶する
 
 };

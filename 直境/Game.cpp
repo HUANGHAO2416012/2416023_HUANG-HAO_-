@@ -7,12 +7,26 @@
 void Game::Init()
 {
     // 背景の読み込み
-    background.Init("Data/Background/bg.png");
+    background.Init("Data/BGM/Bgm.ogg");
 
-    // サウンドの初期化とBGMのロード
+    // サウンドの初期化
     soundManager.Init();
-    //bgmMenuHandle = LoadSoundMem("Data/Sound/bgm_menu.ogg");
-    //bgmGameHandle = LoadSoundMem("Data/Sound/bgm_game.ogg");
+
+    // ========================================================
+    // ★ 改善：BGMを1回だけ読み込み、ハンドルを共有する
+    // (将来、メニューとゲームで曲を分ける場合は、ここを2回のロードに分けます)
+    // ========================================================
+    int bgmHandle = LoadSoundMem("Data/BGM/Bgm.ogg");
+
+    // 読み込みエラーのチェック（デバッグ用）
+    if (bgmHandle == -1)
+    {
+        OutputDebugStringA("Error: Data/BGM/Bgm.ogg の読み込みに失敗しました。\n");
+    }
+
+    // メニュー用とゲーム用に同じハンドルを割り当てる
+    bgmMenuHandle = bgmHandle;
+    bgmGameHandle = bgmHandle;
 }
 
 void Game::LoadLevel(int index)

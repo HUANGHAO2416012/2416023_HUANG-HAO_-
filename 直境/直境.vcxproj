@@ -150,7 +150,7 @@
     <ClInclude Include="Player.h" />
     <ClInclude Include="Portal.h" />
     <ClInclude Include="Screens.h" />
-    <ClInclude Include="Sound.h" />
+    <ClInclude Include="SoundManager.h" />
     <ClInclude Include="Trap.h" />
     <ClInclude Include="UI.h" />
   </ItemGroup>
@@ -166,7 +166,7 @@
     <ClCompile Include="Player.cpp" />
     <ClCompile Include="Portal.cpp" />
     <ClCompile Include="Screens.cpp" />
-    <ClCompile Include="Sound.cpp" />
+    <ClCompile Include="SoundManager.cpp" />
     <ClCompile Include="Trap.cpp" />
     <ClCompile Include="UI.cpp" />
   </ItemGroup>

@@ -6,7 +6,7 @@
 #include "Trap.h"
 #include "Background.h"
 #include "Hud.h"
-#include "Sound.h"
+#include "SoundManager.h"
 
 // ============================================================
 // Game ƒNƒ‰ƒX
