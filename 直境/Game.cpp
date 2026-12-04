@@ -7,7 +7,7 @@
 void Game::Init()
 {
     // 背景の読み込み
-    background.Init("Data/BGM/Bgm.ogg");
+    background.Init("Data/Background/bg.png");
 
     // サウンドの初期化
     soundManager.Init();
