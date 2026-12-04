@@ -78,26 +78,24 @@ bool Game::CheckCircleRect(float cx, float cy, float r,
 // ============================================================
 // プレイヤーの更新（重力・壁反射を含むピンボール物理）
 // ============================================================
-// ============================================================
-// プレイヤーの更新（重力・壁反射を含むピンボール物理）
-// ============================================================
 bool Game::UpdatePlayer(float timeScale)
 {
-    if (!player.IsMoving())
-    {
-        return true;
-    }
-
     float vx = player.GetVX();
     float vy = player.GetVY();
 
     // 横方向の空気抵抗（減速）
-    vx *= 0.998f;
-    vy *= 0.998f;
+    vx *= 0.999f;
+    vy *= 0.999f;
 
-    // 右方向への微力な推進力（左の壁で永久に往復するのを防ぐ）
-    constexpr float BASE_PUSH = 0.2f;
-    if (vx < BASE_PUSH) vx += BASE_PUSH;
+    // ========================================================
+    // ★ 最低保証速度（前進推進力）
+    // ボールが絶対に止まらないよう、一定の最低速度を保証する
+    // ========================================================
+    constexpr float MIN_FORWARD_SPEED = 6.0f;
+    if (vx < MIN_FORWARD_SPEED)
+    {
+        vx = MIN_FORWARD_SPEED;
+    }
 
     float nextX = player.GetX() + vx * timeScale;
     float nextY = player.GetY() + vy * timeScale;
@@ -119,30 +117,21 @@ bool Game::UpdatePlayer(float timeScale)
         vx = -vx * Config::BOUNCE_FACTOR;
     }
 
-    // ========================================================
-    // 右側の空気壁判定
-    // ポータルの右端から少し余裕を持たせた位置に壁を作る
-    // ========================================================
+    // ---- 右側の空気壁判定 ----
     float portalRightEdge = portal.GetX() + (portal.GetWidth() * 0.5f) + 100.0f;
-
     if (nextX + radius > portalRightEdge)
     {
         nextX = portalRightEdge - radius;
-        vx = -vx * Config::BOUNCE_FACTOR; // 左へ跳ね返る
+        vx = -vx * Config::BOUNCE_FACTOR;
     }
 
     player.SetPosition(nextX, nextY);
     player.SetVelocity(vx, vy);
 
-    // 速度がほぼゼロになったら停止
-    if (vx * vx + vy * vy < 1.0f)
-    {
-        player.Stop();
-        return true;
-    }
-
+    // 停止判定を完全に削除！常に false を返す
     return false;
 }
+
 // ============================================================
 // カメラの追従更新
 // ============================================================

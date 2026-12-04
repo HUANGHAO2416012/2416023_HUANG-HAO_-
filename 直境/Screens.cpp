@@ -361,12 +361,7 @@ void Screens::UpdatePlaying(void)
     }
     else
     {
-        bool isDead = Game::UpdatePlayer(1.0f);
-        if (isDead)
-        {
-            Game::gameState = STATE_OVER;
-            return;
-        }
+        Game::UpdatePlayer(1.0f);
     }
 
     Game::UpdateCamera();
