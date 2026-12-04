@@ -134,76 +134,95 @@ void UI::DrawTextInBox(const char* text,
 // ボタンの描画（C4244 対策済み：AA 系は float で渡す）
 void UI::DrawButton(const Button& btn)
 {
-    // 通常描画（DrawBox）用の int 版
-    const int x1 = static_cast<int>(btn.x);
-    const int y1 = static_cast<int>(btn.y);
-    const int x2 = static_cast<int>(btn.x + btn.w);
-    const int y2 = static_cast<int>(btn.y + btn.h);
+    int x1 = static_cast<int>(btn.x);
+    int y1 = static_cast<int>(btn.y);
+    int x2 = static_cast<int>(btn.x + btn.w);
+    int y2 = static_cast<int>(btn.y + btn.h);
 
-    // AA 描画用の float 版
-    const float fx1 = btn.x;
-    const float fy1 = btn.y;
-    const float fx2 = btn.x + btn.w;
-    const float fy2 = btn.y + btn.h;
-
-    // ---- 無効状態 ----
+    // ---- 無効状態（ロックされている場合など） ----
     if (!btn.enabled)
     {
-        DrawBox(x1, y1, x2, y2,
-            GetColor(DISABLED_BG_R, DISABLED_BG_G, DISABLED_BG_B), TRUE);
+        DrawBox(x1, y1, x2, y2, GetColor(20, 30, 40), TRUE);
         DrawBox(x1, y1, x2, y2, Config::COL_GRAY(), FALSE);
-        DrawTextInBox(btn.label, x1, y1, x2, y2, Config::COL_GRAY(), FONT_SIZE_BTN);
+        DrawTextInBox(btn.label, x1, y1, x2, y2, Config::COL_GRAY(), 24);
         return;
     }
 
-    // ---- ホバー時の背景 ----
-    if (btn.hovered)
+    // ---- 状態の判定（マウスホバー または キーボードフォーカス）----
+    // キーボード操作でも高亮になるように btn.focused も含める
+    bool isHighlighted = btn.hovered || btn.focused;
+
+    // ---- カラーパレットの決定 ----
+    unsigned int borderColor;
+    unsigned int textColor;
+
+    if (isHighlighted)
     {
-        SetDrawBlendMode(DX_BLENDMODE_ADD, BTN_HOVER_ALPHA);
-        DrawBox(x1, y1, x2, y2, Config::COL_CYAN(), TRUE);
-        SetDrawBlendMode(DX_BLENDMODE_NOBLEND, 0);
-    }
-
-    const unsigned int borderColor = btn.hovered ? Config::COL_WHITE() : Config::COL_CYAN();
-    const unsigned int textColor = btn.hovered ? Config::COL_WHITE() : Config::COL_CYAN();
-
-    // メイン枠線
-    DrawBox(x1, y1, x2, y2, borderColor, FALSE);
-
-    // ---- 四隅の装飾線（AA → float で渡す）----
-    const float lenF = static_cast<float>(BTN_CORNER_LEN);
-    const float offsetF = static_cast<float>(BTN_CORNER_OFFSET);
-    const float thickF = static_cast<float>(BTN_CORNER_WIDTH);
-
-    // 左上
-    DrawLineAA(fx1 - offsetF, fy1 - offsetF, fx1 - offsetF + lenF, fy1 - offsetF, borderColor, thickF);
-    DrawLineAA(fx1 - offsetF, fy1 - offsetF, fx1 - offsetF, fy1 - offsetF + lenF, borderColor, thickF);
-    // 右上
-    DrawLineAA(fx2 + offsetF, fy1 - offsetF, fx2 + offsetF - lenF, fy1 - offsetF, borderColor, thickF);
-    DrawLineAA(fx2 + offsetF, fy1 - offsetF, fx2 + offsetF, fy1 - offsetF + lenF, borderColor, thickF);
-    // 左下
-    DrawLineAA(fx1 - offsetF, fy2 + offsetF, fx1 - offsetF + lenF, fy2 + offsetF, borderColor, thickF);
-    DrawLineAA(fx1 - offsetF, fy2 + offsetF, fx1 - offsetF, fy2 + offsetF - lenF, borderColor, thickF);
-    // 右下
-    DrawLineAA(fx2 + offsetF, fy2 + offsetF, fx2 + offsetF - lenF, fy2 + offsetF, borderColor, thickF);
-    DrawLineAA(fx2 + offsetF, fy2 + offsetF, fx2 + offsetF, fy2 + offsetF - lenF, borderColor, thickF);
-
-    // ---- スタイル別の描画 ----
-    if (btn.style == ButtonStyle::BTN_FILLED)
-    {
-        DrawBox(x1, y1, x2, y2, Config::COL_CYAN(), TRUE);
-        DrawTextInBox(btn.label, x1, y1, x2, y2, Config::COL_BG(), FONT_SIZE_BTN);
-    }
-    else if (btn.style == ButtonStyle::BTN_DANGER ||
-        btn.style == ButtonStyle::BTN_DANGER_OUT)
-    {
-        DrawBox(x1, y1, x2, y2, Config::COL_RED(), FALSE);
-        DrawTextInBox(btn.label, x1, y1, x2, y2,
-            btn.hovered ? Config::COL_RED() : Config::COL_WHITE(), FONT_SIZE_BTN);
+        // 【高亮状態】明るいシアン、白い文字
+        borderColor = Config::COL_WHITE();
+        textColor = Config::COL_WHITE();
     }
     else
     {
-        DrawTextInBox(btn.label, x1, y1, x2, y2, textColor, FONT_SIZE_BTN);
+        // 【通常状態】暗いシアン、暗いグレーの文字
+        borderColor = Config::COL_CYAN_DIM(); // 暗いシアン
+        textColor = GetColor(120, 130, 150); // 暗いグレー
+    }
+
+    // ---- 背景の描画 ----
+    if (isHighlighted)
+    {
+        // 高亮時：背景にシアンの発光（加算合成）
+        SetDrawBlendMode(DX_BLENDMODE_ADD, 50);
+        DrawBox(x1, y1, x2, y2, Config::COL_CYAN(), TRUE);
+        SetDrawBlendMode(DX_BLENDMODE_NOBLEND, 0);
+    }
+    else
+    {
+        // 通常時：暗い半透明の背景
+        SetDrawBlendMode(DX_BLENDMODE_ALPHA, 60);
+        DrawBox(x1, y1, x2, y2, Config::COL_PANEL(), TRUE);
+        SetDrawBlendMode(DX_BLENDMODE_NOBLEND, 0);
+    }
+
+    // ---- メイン枠線 ----
+    DrawBox(x1, y1, x2, y2, borderColor, FALSE);
+
+    // ---- 四隅のテックデコレーション（装飾線）----
+    int len = 15;   // 角の線の長さ
+    int offset = 3; // 角から少し離す
+
+    // 左上
+    DrawLineAA(x1 - offset, y1 - offset, x1 - offset + len, y1 - offset, borderColor, 2);
+    DrawLineAA(x1 - offset, y1 - offset, x1 - offset, y1 - offset + len, borderColor, 2);
+    // 右上
+    DrawLineAA(x2 + offset, y1 - offset, x2 + offset - len, y1 - offset, borderColor, 2);
+    DrawLineAA(x2 + offset, y1 - offset, x2 + offset, y1 - offset + len, borderColor, 2);
+    // 左下
+    DrawLineAA(x1 - offset, y2 + offset, x1 - offset + len, y2 + offset, borderColor, 2);
+    DrawLineAA(x1 - offset, y2 + offset, x1 - offset, y2 + offset - len, borderColor, 2);
+    // 右下
+    DrawLineAA(x2 + offset, y2 + offset, x2 + offset - len, y2 + offset, borderColor, 2);
+    DrawLineAA(x2 + offset, y2 + offset, x2 + offset, y2 + offset - len, borderColor, 2);
+
+    // ---- スタイル別の描画（塗りつぶしボタンなど） ----
+    if (btn.style == ButtonStyle::BTN_FILLED)
+    {
+        // 塗りつぶしボタン（強調用）は常に明るく
+        DrawBox(x1, y1, x2, y2, Config::COL_CYAN(), TRUE);
+        DrawTextInBox(btn.label, x1, y1, x2, y2, Config::COL_BG(), 24);
+    }
+    else if (btn.style == ButtonStyle::BTN_DANGER || btn.style == ButtonStyle::BTN_DANGER_OUT)
+    {
+        // 危険ボタン（赤系）
+        unsigned int dangerColor = isHighlighted ? Config::COL_RED() : GetColor(120, 40, 50);
+        DrawBox(x1, y1, x2, y2, dangerColor, FALSE);
+        DrawTextInBox(btn.label, x1, y1, x2, y2, isHighlighted ? Config::COL_WHITE() : dangerColor, 24);
+    }
+    else
+    {
+        // 通常のアウトラインボタン
+        DrawTextInBox(btn.label, x1, y1, x2, y2, textColor, 24);
     }
 }
 

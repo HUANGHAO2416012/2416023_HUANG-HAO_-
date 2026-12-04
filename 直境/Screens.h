@@ -14,6 +14,7 @@
 class Screens
 {
 public:
+
     // ---- 定数：タイマー ----
     static constexpr float FRAME_TIME = 1.0f / 60.0f; // 1 フレームあたりの経過秒数
 
@@ -94,6 +95,9 @@ public:
     static constexpr int   OVER_ICON_CIRCLE_R1 = 10;    // 警告アイコンの内側半径
     static constexpr int   OVER_ICON_CIRCLE_R2 = 20;    // 警告アイコンの外側半径
 
+    // 照準の回転速度
+    static constexpr float AIM_SPEED = 0.8f;
+
     // ---- メインメニュー（タイトル）----
     static void UpdateMainMenu(void);
     static void DrawMainMenu(void);
@@ -119,12 +123,11 @@ public:
     static void DrawOver(void);
 
 private:
+
     // ---- ポップアップの開閉状態 ----
     static bool s_exitConfirmOpen;
 
     // ---- 各画面のフォーカス位置 ----
-    static int s_menuFocus;        // メインメニュー（0=開始, 1=レベル選択, 2=終了）
-    static int s_dialogFocus;      // 終了確認ダイアログ（0=はい, 1=いいえ）
     static int s_levelSelectFocus; // レベル選択（0～Config::LEVEL_COUNT-1）
     static int s_pauseFocus;       // ポーズ（0=再開, 1=やり直し, 2=タイトル）
     static int s_clearFocus;       // クリア（0=もう一度, 1=次のステージ）

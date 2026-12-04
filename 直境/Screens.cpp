@@ -2,7 +2,7 @@
 #include <cmath> 
 #include <algorithm>
 #include "DxLib.h"
-#include "Config.h"     // ★追加：Config:: の定数を参照するため
+#include "Config.h"
 #include "Screens.h"
 #include "Game.h"
 #include "Buttons.h"
@@ -13,12 +13,10 @@
 // 静的メンバ変数の実体定義
 // ============================================================
 bool Screens::s_exitConfirmOpen = false;
-int  Screens::s_menuFocus = 0;
-int  Screens::s_dialogFocus = 0;
-int  Screens::s_levelSelectFocus = 0;
-int  Screens::s_pauseFocus = 0;
-int  Screens::s_clearFocus = 0;
-int  Screens::s_overFocus = 0;
+int  Screens::s_levelSelectFocus = -1;
+int  Screens::s_pauseFocus = -1;
+int  Screens::s_clearFocus = -1;
+int  Screens::s_overFocus = -1;
 
 // ============================================================
 //  メインメニュー
@@ -27,11 +25,8 @@ void Screens::UpdateMainMenu(void)
 {
     if (s_exitConfirmOpen)
     {
-        if (Input::MenuRight()) s_dialogFocus = 1;
-        if (Input::MenuLeft())  s_dialogFocus = 0;
-
-        Buttons::btnExitConfirm.focused = (s_dialogFocus == 0);
-        Buttons::btnExitCancel.focused = (s_dialogFocus == 1);
+        Buttons::btnExitConfirm.focused = false;
+        Buttons::btnExitCancel.focused = false;
 
         UI::UpdateButton(Buttons::btnExitConfirm);
         UI::UpdateButton(Buttons::btnExitCancel);
@@ -44,19 +39,16 @@ void Screens::UpdateMainMenu(void)
         {
             s_exitConfirmOpen = false;
         }
-        if (Input::MenuCancel())
+        if (Input::MenuCancel()) // ESCキー
         {
             s_exitConfirmOpen = false;
         }
         return;
     }
 
-    if (Input::MenuDown()) s_menuFocus = (s_menuFocus + 1) % 3;
-    if (Input::MenuUp())   s_menuFocus = (s_menuFocus + 2) % 3;
-
-    Buttons::btnStart.focused = (s_menuFocus == 0);
-    Buttons::btnLevelSelect.focused = (s_menuFocus == 1);
-    Buttons::btnSettings.focused = (s_menuFocus == 2);
+    Buttons::btnStart.focused = false;
+    Buttons::btnLevelSelect.focused = false;
+    Buttons::btnSettings.focused = false;
 
     UI::UpdateButton(Buttons::btnStart);
     UI::UpdateButton(Buttons::btnLevelSelect);
@@ -77,39 +69,31 @@ void Screens::UpdateMainMenu(void)
     if (Buttons::btnSettings.clicked)
     {
         s_exitConfirmOpen = true;
-        s_dialogFocus = 0;
     }
 
-    //  メニューBGMを再生
-    Game::soundManager.PlayBgm(Game::bgmMenuHandle); 
+    Game::soundManager.PlayBgm(Game::bgmMenuHandle);
 }
 
 void Screens::DrawMainMenu(void)
 {
-    // 背景とグリッド
     DrawBox(0, 0, static_cast<int>(Config::SCREEN_W), static_cast<int>(Config::SCREEN_H),
         Config::COL_BG(), TRUE);
     UI::DrawTechLines();
 
-    // 装飾円
     SetDrawBlendMode(DX_BLENDMODE_ADD, 25);
     DrawCircleAA(Config::SCREEN_W * MENU_CIRCLE_X, MENU_CIRCLE_Y, MENU_CIRCLE_RADIUS,
         MENU_CIRCLE_DIV, Config::COL_CYAN_DIM(), TRUE);
     SetDrawBlendMode(DX_BLENDMODE_NOBLEND, 0);
 
-    // タイトル
     UI::DrawCenteredGlowText("直 境", MENU_TITLE_Y, Config::COL_CYAN(), MENU_TITLE_SIZE);
 
-    // メニューボタン
     UI::DrawButton(Buttons::btnStart);
     UI::DrawButton(Buttons::btnLevelSelect);
     UI::DrawButton(Buttons::btnSettings);
 
-    // バージョン表記
     DrawString(MENU_VER_X, static_cast<int>(Config::SCREEN_H) - MENU_VER_Y_OFFSET,
         "SYS.VER 0.1.4 // CONNECTED", Config::COL_GRAY());
 
-    // 終了確認ポップアップ
     if (s_exitConfirmOpen)
     {
         UI::DrawOverlay(180);
@@ -135,15 +119,6 @@ void Screens::DrawMainMenu(void)
 // ============================================================
 void Screens::UpdateLevelSelect(void)
 {
-    if (Input::MenuRight())
-        s_levelSelectFocus = (s_levelSelectFocus + 1) % Config::LEVEL_COUNT;
-    if (Input::MenuLeft())
-        s_levelSelectFocus = (s_levelSelectFocus + Config::LEVEL_COUNT - 1) % Config::LEVEL_COUNT;
-    if (Input::MenuDown())
-        s_levelSelectFocus = (s_levelSelectFocus + LEVEL_GRID_COLS) % Config::LEVEL_COUNT;
-    if (Input::MenuUp())
-        s_levelSelectFocus = (s_levelSelectFocus + Config::LEVEL_COUNT - LEVEL_GRID_COLS) % Config::LEVEL_COUNT;
-
     if (Input::MenuCancel())
     {
         Game::gameState = STATE_TITLE;
@@ -160,7 +135,7 @@ void Screens::UpdateLevelSelect(void)
     for (int i = 0; i < Config::LEVEL_COUNT; i++)
     {
         Buttons::btnLevels[i].enabled = Config::LEVEL_UNLOCKED[i];
-        Buttons::btnLevels[i].focused = (i == s_levelSelectFocus);
+        Buttons::btnLevels[i].focused = false;
 
         UI::UpdateButton(Buttons::btnLevels[i]);
 
@@ -180,12 +155,10 @@ void Screens::DrawLevelSelect(void)
         Config::COL_BG(), TRUE);
     UI::DrawTechLines();
 
-    // タイトルバー
     DrawBox(0, 0, static_cast<int>(Config::SCREEN_W), LEVEL_TOP_BAR_H, Config::COL_PANEL(), TRUE);
     DrawLine(0, LEVEL_TOP_BAR_H, static_cast<int>(Config::SCREEN_W), LEVEL_TOP_BAR_H,
         Config::COL_CYAN(), 2);
 
-    // 戻る矢印＋枠
     UI::DrawBackArrow(LEVEL_BACK_ARROW_X, LEVEL_BACK_ARROW_Y, LEVEL_BACK_ARROW_R, Config::COL_CYAN());
     DrawBox(static_cast<int>(Buttons::btnBack.x), static_cast<int>(Buttons::btnBack.y),
         static_cast<int>(Buttons::btnBack.x + Buttons::btnBack.w),
@@ -197,24 +170,36 @@ void Screens::DrawLevelSelect(void)
     for (int i = 0; i < Config::LEVEL_COUNT; i++)
     {
         const Button& b = Buttons::btnLevels[i];
-
         int x1 = static_cast<int>(b.x);
         int y1 = static_cast<int>(b.y);
         int x2 = static_cast<int>(b.x + b.w);
         int y2 = static_cast<int>(b.y + b.h);
         int cx = (x1 + x2) / 2;
 
-        unsigned int boxColor = b.enabled ? Config::COL_CYAN() : Config::COL_GRAY();
+        bool isHighlighted = b.hovered && b.enabled;
+        unsigned int borderColor = b.enabled ? Config::COL_CYAN_DIM() : Config::COL_GRAY();
+        unsigned int textColor = b.enabled ? GetColor(120, 130, 150) : Config::COL_GRAY();
+
+        if (isHighlighted)
+        {
+            borderColor = Config::COL_WHITE();
+            textColor = Config::COL_WHITE();
+        }
 
         SetDrawBlendMode(DX_BLENDMODE_ALPHA, 60);
         DrawBox(x1, y1, x2, y2, Config::COL_PANEL(), TRUE);
+
+        if (isHighlighted)
+        {
+            SetDrawBlendMode(DX_BLENDMODE_ADD, 40);
+            DrawBox(x1, y1, x2, y2, Config::COL_CYAN(), TRUE);
+        }
         SetDrawBlendMode(DX_BLENDMODE_NOBLEND, 0);
 
-        unsigned int borderColor = b.focused ? Config::COL_WHITE() : boxColor;
         DrawBox(x1, y1, x2, y2, borderColor, FALSE);
 
         UI::DrawCenteredGlowText(Buttons::GetLevelLabel(i), y1 + LEVEL_TEXT_Y_OFF,
-            Config::COL_WHITE(), LEVEL_TEXT_SIZE, cx);
+            textColor, LEVEL_TEXT_SIZE, cx);
 
         if (b.enabled)
         {
@@ -223,26 +208,13 @@ void Screens::DrawLevelSelect(void)
             {
                 int sx = cx - LEVEL_STAR_CENTER + s * LEVEL_STAR_SPACING;
                 bool filled = (s < Config::LEVEL_STARS[i]);
-                unsigned int c = filled ? Config::COL_CYAN() : Config::COL_STAR_OFF();
+                unsigned int c = filled ? (isHighlighted ? Config::COL_CYAN() : Config::COL_CYAN_DIM()) : Config::COL_STAR_OFF();
                 UI::DrawStar(sx, starY, LEVEL_STAR_RADIUS, LEVEL_STAR_SPIKES, c, filled);
             }
         }
         else
         {
             UI::DrawLock(cx, y2 - LEVEL_LOCK_Y_OFF, LEVEL_LOCK_RADIUS, Config::COL_GRAY());
-        }
-        // 选中されたときの背景の強調
-        if (b.focused && b.enabled)
-        {
-            SetDrawBlendMode(DX_BLENDMODE_ADD, 40);
-            DrawBox(x1, y1, x2, y2, Config::COL_CYAN(), TRUE);
-            SetDrawBlendMode(DX_BLENDMODE_NOBLEND, 0);
-        }
-        else
-        {
-            SetDrawBlendMode(DX_BLENDMODE_ALPHA, 60);
-            DrawBox(x1, y1, x2, y2, Config::COL_PANEL(), TRUE);
-            SetDrawBlendMode(DX_BLENDMODE_NOBLEND, 0);
         }
     }
 }
@@ -264,26 +236,56 @@ void Screens::DrawGameWorld(void)
         Game::player.GetX() - Game::cameraX,
         Game::player.GetY(), 0.0f, false);
 
-    // 照準ガイドラインの描画
+    // 照準ガイドラインの描画（反射予測付き）
     if (Game::player.IsAiming())
     {
         const float px = Game::player.GetX() - Game::cameraX;
         const float py = Game::player.GetY();
         const float rad = Game::player.GetAimAngle() * (Player::PI / 180.0f);
 
-        // 点線の描画（発射方向を示すネオン状のガイドライン）
-        constexpr float LINE_LEN = 200.0f;
-        for (float d = 30.0f; d < LINE_LEN; d += 20.0f)
-        {
-            const float sx = px + cosf(rad) * d;
-            const float sy = py + sinf(rad) * d;
-            const float ex = px + cosf(rad) * (d + 10.0f);
-            const float ey = py + sinf(rad) * (d + 10.0f);
+        float dx = cosf(rad);
+        float dy = sinf(rad);
+        float sx = px;
+        float sy = py;
 
-            DrawLineAA(sx, sy, ex, ey, Config::COL_CYAN(), 3.0f);
+        constexpr float TOP_BOUND = 0.0f;
+        constexpr float BOTTOM_BOUND = Config::SCREEN_H;
+
+        for (int bounce = 0; bounce < 3; bounce++)
+        {
+            float tX = 99999.0f;
+            float tY = 99999.0f;
+
+            if (dx > 0.001f) tX = (Config::SCREEN_W - sx) / dx;
+            if (dy > 0.001f) tY = (BOTTOM_BOUND - sy) / dy;
+            else if (dy < -0.001f) tY = (TOP_BOUND - sy) / dy;
+
+            float t = (tX < tY) ? tX : tY;
+            float ex = sx + dx * t;
+            float ey = sy + dy * t;
+
+            constexpr float SEG_LEN = 15.0f;
+            float totalDist = std::sqrt((ex - sx) * (ex - sx) + (ey - sy) * (ey - sy));
+
+            for (float d = 20.0f; d < totalDist; d += SEG_LEN * 2.0f)
+            {
+                float lx1 = sx + dx * d;
+                float ly1 = sy + dy * d;
+                float lx2 = sx + dx * (d + SEG_LEN);
+                float ly2 = sy + dy * (d + SEG_LEN);
+
+                lx2 = (lx2 < 0.0f) ? 0.0f : ((lx2 > Config::SCREEN_W) ? Config::SCREEN_W : lx2);
+                ly2 = (ly2 < TOP_BOUND) ? TOP_BOUND : ((ly2 > BOTTOM_BOUND) ? BOTTOM_BOUND : ly2);
+
+                DrawLineAA(lx1, ly1, lx2, ly2, Config::COL_CYAN(), 3.0f);
+            }
+
+            sx = ex;
+            sy = ey;
+            if (t == tX) break;
+            dy = -dy;
         }
     }
-
 
     Game::hud.Draw();
     UI::DrawButton(Buttons::btnPauseTop);
@@ -292,27 +294,26 @@ void Screens::DrawGameWorld(void)
     sprintf_s(buf, "LEVEL %d", Game::currentLevel + 1);
     DrawString(GAME_LEVEL_TEXT_X, GAME_LEVEL_TEXT_Y, buf, Config::COL_WHITE());
 
-    // ---- カウントダウン表示 ----
     if (Game::countdownTimer > 0.0f)
     {
-        // 3.0 → 3, 2.99 → 3, 2.0 → 2, 0.01 → 1 となるよう切り上げ
         int number = static_cast<int>(std::ceil(Game::countdownTimer));
-
-        // 範囲を 1 ～ 3 にクランプ
         if (number < 1) number = 1;
         if (number > 3) number = 3;
-
         char countBuf[8];
         sprintf_s(countBuf, "%d", number);
-
-        UI::DrawCenteredGlowText(countBuf, COUNTDOWN_Y,
-            Config::COL_CYAN(), COUNTDOWN_SIZE);
+        UI::DrawCenteredGlowText(countBuf, COUNTDOWN_Y, Config::COL_CYAN(), COUNTDOWN_SIZE);
     }
+
+    float airWallX = Game::portal.GetX() + (Game::portal.GetWidth() * 0.5f) + 100.0f;
+    DrawLineAA(
+        airWallX - Game::cameraX, 0, 
+        airWallX - Game::cameraX, 
+        Config::SCREEN_H,
+        Config::COL_GRAY(), 2.0f);
 }
 
 void Screens::UpdatePlaying(void)
 {
-    // ---- ポーズ（START / Escape）----
     if (Input::PauseTriggered())
     {
         Game::gameState = STATE_PAUSE;
@@ -334,28 +335,21 @@ void Screens::UpdatePlaying(void)
 
     Game::levelTimer += FRAME_TIME;
 
-    // ========================================================
-    // 時間倍率の決定（照準中 or スペースキー押下でスロー）
-    // ========================================================
     bool spacePressed = (CheckHitKey(KEY_INPUT_SPACE) != 0);
 
-    // HUDを更新（マウスによる時間減速ボタンの入力を反映）
     Game::hud.Update();
     float ts = Game::hud.GetTimeScale();
 
-    // 照準中、またはスペースキーを押している間は超スローモーション（弾丸時間）
     if (Game::player.IsAiming() || spacePressed)
     {
         ts = 0.05f;
     }
 
-    // ========================================================
-    // 照準と発射のロジック（開局時のみ）
-    // ========================================================
     if (Game::player.IsAiming())
     {
-        if (CheckHitKey(KEY_INPUT_UP))   Game::player.AddAimAngle(-2.0f);
-        if (CheckHitKey(KEY_INPUT_DOWN)) Game::player.AddAimAngle(2.0f);
+        // ★ 修正：マジックナンバーを排除し、AIM_SPEED を使用
+        if (CheckHitKey(KEY_INPUT_UP))   Game::player.AddAimAngle(-AIM_SPEED);
+        if (CheckHitKey(KEY_INPUT_DOWN)) Game::player.AddAimAngle(AIM_SPEED);
 
         if (spacePressed)
         {
@@ -367,29 +361,26 @@ void Screens::UpdatePlaying(void)
     }
     else
     {
-        bool isDead = Game::UpdatePlayer(ts);
+        bool isDead = Game::UpdatePlayer(1.0f);
         if (isDead)
         {
-            Game::currentScore = Game::SCORE_OVER;
             Game::gameState = STATE_OVER;
             return;
         }
     }
 
-    // 共通の更新
     Game::UpdateCamera();
     Game::background.Update(ts, Game::cameraX);
     Game::player.Update();
-    for (auto& t : Game::traps) t.Update(ts);
+
+    for (auto& t : Game::traps)
+    {
+        t.Update(ts);
+    }
 
     Game::soundManager.PlayBgm(Game::bgmGameHandle);
     Game::UpdateBgmPitch(ts);
 
-    // ========================================================
-    // ★ 修正：クリア判定
-    // 縦型ピンボールになったため、X軸のオフセットは不要。
-    // 判定サイズも Config の定数（1.0f推奨）に合わせる。
-    // ========================================================
     float cx = Game::portal.GetX();
     float cw = Game::portal.GetWidth() * Config::PORTAL_COLLISION_SCALE;
     float ch = Game::portal.GetHeight() * Config::PORTAL_COLLISION_SCALE;
@@ -398,10 +389,7 @@ void Screens::UpdatePlaying(void)
         Game::player.GetX(), Game::player.GetY(), Game::player.GetRadius(),
         cx, Game::portal.GetY(), cw, ch))
     {
-        // クリア処理（既存のまま）
         Game::finalTime = Game::levelTimer;
-        Game::currentScore = Game::SCORE_BASE - static_cast<int>(Game::levelTimer) * Game::SCORE_PENALTY_PER_SEC;
-        if (Game::currentScore < 0) Game::currentScore = 0;
         if (Game::levelTimer < Game::bestTime) Game::bestTime = Game::levelTimer;
 
         int stars = 1;
@@ -419,12 +407,10 @@ void Screens::UpdatePlaying(void)
         return;
     }
 
-    // ゲームオーバー判定
     for (auto& t : Game::traps)
     {
         if (t.CheckHit(Game::player.GetX(), Game::player.GetY(), Game::player.GetRadius()))
         {
-            Game::currentScore = Game::SCORE_OVER;
             Game::gameState = STATE_OVER;
             return;
         }
@@ -436,12 +422,9 @@ void Screens::UpdatePlaying(void)
 // ============================================================
 void Screens::UpdatePause(void)
 {
-    if (Input::MenuDown()) s_pauseFocus = (s_pauseFocus + 1) % 3;
-    if (Input::MenuUp())   s_pauseFocus = (s_pauseFocus + 2) % 3;
-
-    Buttons::btnResume.focused = (s_pauseFocus == 0);
-    Buttons::btnRestart.focused = (s_pauseFocus == 1);
-    Buttons::btnMenuPause.focused = (s_pauseFocus == 2);
+    Buttons::btnResume.focused = false;
+    Buttons::btnRestart.focused = false;
+    Buttons::btnMenuPause.focused = false;
 
     if (Input::MenuCancel())
     {
@@ -453,28 +436,16 @@ void Screens::UpdatePause(void)
     UI::UpdateButton(Buttons::btnRestart);
     UI::UpdateButton(Buttons::btnMenuPause);
 
-    if (Buttons::btnResume.clicked)
-    {
-        Game::gameState = STATE_PLAY;
-    }
-    if (Buttons::btnRestart.clicked)
-    {
-        Game::LoadLevel(Game::currentLevel);
-        Game::gameState = STATE_PLAY;
-    }
-    if (Buttons::btnMenuPause.clicked)
-    {
-        Game::gameState = STATE_TITLE;
-    }
+    if (Buttons::btnResume.clicked)  Game::gameState = STATE_PLAY;
+    if (Buttons::btnRestart.clicked) { Game::LoadLevel(Game::currentLevel); Game::gameState = STATE_PLAY; }
+    if (Buttons::btnMenuPause.clicked) Game::gameState = STATE_TITLE;
 }
 
 void Screens::DrawPause(void)
 {
     DrawGameWorld();
     UI::DrawOverlay(180);
-
     UI::DrawCenteredGlowText("PAUSED", CLEAR_TITLE_Y + 50, Config::COL_WHITE(), CLEAR_TITLE_SIZE);
-
     UI::DrawButton(Buttons::btnResume);
     UI::DrawButton(Buttons::btnRestart);
     UI::DrawButton(Buttons::btnMenuPause);
@@ -485,46 +456,20 @@ void Screens::DrawPause(void)
 // ============================================================
 void Screens::UpdateClear(void)
 {
-    const bool hasNext =
-        (Game::currentLevel + 1 < Config::LEVEL_COUNT) &&
-        Config::LEVEL_UNLOCKED[Game::currentLevel + 1];
-
-    if (hasNext)
-    {
-        if (Input::MenuRight()) s_clearFocus = 1;
-        if (Input::MenuLeft())  s_clearFocus = 0;
-        if (Input::MenuDown())  s_clearFocus = (s_clearFocus + 1) % 2;
-        if (Input::MenuUp())    s_clearFocus = (s_clearFocus + 1) % 2;
-    }
-    else
-    {
-        s_clearFocus = 0;
-    }
-
-    Buttons::btnClearRetry.focused = (s_clearFocus == 0);
-    Buttons::btnNext.focused = hasNext && (s_clearFocus == 1);
+    Buttons::btnClearRetry.focused = false;
+    Buttons::btnNext.focused = false;
+    Buttons::btnClearMenu.focused = false;
 
     UI::UpdateButton(Buttons::btnClearRetry);
-    if (Buttons::btnClearRetry.clicked)
-    {
-        Game::LoadLevel(Game::currentLevel);
-        Game::gameState = STATE_PLAY;
-        return;
-    }
+    UI::UpdateButton(Buttons::btnClearMenu);
 
-    if (hasNext)
-    {
-        UI::UpdateButton(Buttons::btnNext);
-        if (Buttons::btnNext.clicked)
-        {
-            Game::currentLevel++;
-            Game::LoadLevel(Game::currentLevel);
-            Game::gameState = STATE_PLAY;
-            return;
-        }
-    }
+    const bool hasNext = (Game::currentLevel + 1 < Config::LEVEL_COUNT) && Config::LEVEL_UNLOCKED[Game::currentLevel + 1];
+    if (hasNext) UI::UpdateButton(Buttons::btnNext);
 
-    // アニメーションタイマーを進める
+    if (Buttons::btnClearRetry.clicked) { Game::LoadLevel(Game::currentLevel); Game::gameState = STATE_PLAY; return; }
+    if (hasNext && Buttons::btnNext.clicked) { Game::currentLevel++; Game::LoadLevel(Game::currentLevel); Game::gameState = STATE_PLAY; return; }
+    if (Buttons::btnClearMenu.clicked) { Game::gameState = STATE_TITLE; return; }
+
     Game::clearAnimTimer += 1.0f / 60.0f;
 }
 
@@ -533,71 +478,39 @@ void Screens::DrawClear(void)
     DrawGameWorld();
     UI::DrawOverlay(190);
 
-    // タイトル
     UI::DrawCenteredGlowText("LEVEL CLEAR", CLEAR_TITLE_Y, Config::COL_CYAN(), CLEAR_TITLE_SIZE);
 
-    // ---- 星の描画（アニメーション付き）----
     int starY = CLEAR_STAR_Y;
     for (int s = 0; s < 3; s++)
     {
-        // 星ごとに出現タイミングをずらす（例：0.3秒ごと）
         float appearTime = 0.3f + s * 0.3f;
+        if (Game::clearAnimTimer < appearTime) continue;
 
-        // まだ時間が来ていなければ描画しない
-        if (Game::clearAnimTimer < appearTime)
-        {
-            continue;
-        }
-
-        int sx = static_cast<int>(Config::SCREEN_W * POS_RATIO_CENTER)
-            - CLEAR_STAR_CENTER + s * CLEAR_STAR_SPACING;
-
+        int sx = static_cast<int>(Config::SCREEN_W * POS_RATIO_CENTER) - CLEAR_STAR_CENTER + s * CLEAR_STAR_SPACING;
         bool filled = (s < Config::LEVEL_STARS[Game::currentLevel]);
         unsigned int c = filled ? Config::COL_CYAN() : Config::COL_STAR_OFF();
 
-        // 出現直後の拡大率を計算（0.2秒かけて 1.5倍 から 1.0倍 に戻す）
         float timeSinceAppear = Game::clearAnimTimer - appearTime;
-        float scale = 1.0f;
-        if (timeSinceAppear < 0.2f)
-        {
-            scale = 1.0f + (0.2f - timeSinceAppear) * 2.5f;
-        }
+        float scale = (timeSinceAppear < 0.2f) ? 1.0f + (0.2f - timeSinceAppear) * 2.5f : 1.0f;
 
-        UI::DrawStar(sx, starY,
-            static_cast<int>(CLEAR_STAR_RADIUS * scale),
-            static_cast<int>(CLEAR_STAR_SPIKES * scale),
-            c, filled);
+        UI::DrawStar(sx, starY, static_cast<int>(CLEAR_STAR_RADIUS * scale), static_cast<int>(CLEAR_STAR_SPIKES * scale), c, filled);
     }
 
-    // ---- テキストとボタンの描画（星がすべて出た後）----
-    // 1.3秒経過するまではテキストとボタンを表示しない
     if (Game::clearAnimTimer > 1.3f)
     {
         int dataY = CLEAR_DATA_Y;
         char buf[MAX_STRING_BUFFER];
 
-        sprintf_s(buf, "TIME:  %02d:%02d",
-            static_cast<int>(Game::finalTime) / 60,
-            static_cast<int>(Game::finalTime) % 60);
-        UI::DrawCenteredText(buf, dataY, Config::COL_WHITE(), CLEAR_DATA_SIZE,
-            static_cast<int>(Config::SCREEN_W * POS_RATIO_LEFT));
+        sprintf_s(buf, "TIME:  %02d:%02d", static_cast<int>(Game::finalTime) / 60, static_cast<int>(Game::finalTime) % 60);
+        UI::DrawCenteredText(buf, dataY, Config::COL_WHITE(), CLEAR_DATA_SIZE, static_cast<int>(Config::SCREEN_W * 0.35f));
 
-        sprintf_s(buf, "BEST:  %02d:%02d",
-            static_cast<int>(Game::bestTime) / 60,
-            static_cast<int>(Game::bestTime) % 60);
-        UI::DrawCenteredText(buf, dataY, Config::COL_WHITE(), CLEAR_DATA_SIZE,
-            static_cast<int>(Config::SCREEN_W * POS_RATIO_CENTER));
-
-        sprintf_s(buf, "SCORE: %d", Game::currentScore);
-        UI::DrawCenteredText(buf, dataY, Config::COL_WHITE(), CLEAR_DATA_SIZE,
-            static_cast<int>(Config::SCREEN_W * POS_RATIO_RIGHT));
+        sprintf_s(buf, "BEST:  %02d:%02d", static_cast<int>(Game::bestTime) / 60, static_cast<int>(Game::bestTime) % 60);
+        UI::DrawCenteredText(buf, dataY, Config::COL_WHITE(), CLEAR_DATA_SIZE, static_cast<int>(Config::SCREEN_W * 0.65f));
 
         UI::DrawButton(Buttons::btnClearRetry);
-        if (Game::currentLevel + 1 < Config::LEVEL_COUNT &&
-            Config::LEVEL_UNLOCKED[Game::currentLevel + 1])
-        {
+        if (Game::currentLevel + 1 < Config::LEVEL_COUNT && Config::LEVEL_UNLOCKED[Game::currentLevel + 1])
             UI::DrawButton(Buttons::btnNext);
-        }
+        UI::DrawButton(Buttons::btnClearMenu);
     }
 }
 
@@ -606,26 +519,14 @@ void Screens::DrawClear(void)
 // ============================================================
 void Screens::UpdateOver(void)
 {
-    if (Input::MenuRight()) s_overFocus = 1;
-    if (Input::MenuLeft())  s_overFocus = 0;
-    if (Input::MenuDown())  s_overFocus = (s_overFocus + 1) % 2;
-    if (Input::MenuUp())    s_overFocus = (s_overFocus + 1) % 2;
-
-    Buttons::btnOverRetry.focused = (s_overFocus == 0);
-    Buttons::btnOverMenu.focused = (s_overFocus == 1);
+    Buttons::btnOverRetry.focused = false;
+    Buttons::btnOverMenu.focused = false;
 
     UI::UpdateButton(Buttons::btnOverRetry);
     UI::UpdateButton(Buttons::btnOverMenu);
 
-    if (Buttons::btnOverRetry.clicked)
-    {
-        Game::LoadLevel(Game::currentLevel);
-        Game::gameState = STATE_PLAY;
-    }
-    if (Buttons::btnOverMenu.clicked)
-    {
-        Game::gameState = STATE_TITLE;
-    }
+    if (Buttons::btnOverRetry.clicked) { Game::LoadLevel(Game::currentLevel); Game::gameState = STATE_PLAY; }
+    if (Buttons::btnOverMenu.clicked) Game::gameState = STATE_TITLE;
 }
 
 void Screens::DrawOver(void)
@@ -638,17 +539,13 @@ void Screens::DrawOver(void)
 
     // ---- 警告アイコン ----
     {
-        // C4244 対策：AA 描画用に float へ変換
         const float fix = static_cast<float>(static_cast<int>(Config::SCREEN_W * OVER_ICON_X_RATIO));
         const float fiy = static_cast<float>(OVER_ICON_Y);
         const float thickF = static_cast<float>(OVER_ICON_LINE_W);
 
-        DrawLineAA(fix - 12.0f, fiy - 30.0f, fix + 4.0f, fiy - 4.0f,
-            Config::COL_WHITE(), thickF);
-        DrawLineAA(fix + 4.0f, fiy - 4.0f, fix - 4.0f, fiy + 4.0f,
-            Config::COL_WHITE(), thickF);
-        DrawLineAA(fix - 4.0f, fiy + 4.0f, fix + 12.0f, fiy - 22.0f,
-            Config::COL_WHITE(), thickF);
+        DrawLineAA(fix - 12.0f, fiy - 30.0f, fix + 4.0f, fiy - 4.0f, Config::COL_WHITE(), thickF);
+        DrawLineAA(fix + 4.0f, fiy - 4.0f, fix - 4.0f, fiy + 4.0f, Config::COL_WHITE(), thickF);
+        DrawLineAA(fix - 4.0f, fiy + 4.0f, fix + 12.0f, fiy - 22.0f, Config::COL_WHITE(), thickF);
 
         const int icx = static_cast<int>(fix) + OVER_ICON_CIRCLE_X;
         const int icy = static_cast<int>(fiy);
@@ -656,16 +553,7 @@ void Screens::DrawOver(void)
         DrawCircle(icx, icy, OVER_ICON_CIRCLE_R2, Config::COL_WHITE(), FALSE);
     }
 
-    int dataY = CLEAR_DATA_Y;
-    char buf[MAX_STRING_BUFFER];
-
-    sprintf_s(buf, "SCORE: %d", Game::currentScore);
-    UI::DrawCenteredText(buf, dataY, Config::COL_WHITE(), CLEAR_DATA_SIZE,
-        static_cast<int>(Config::SCREEN_W * POS_RATIO_MID_LEFT));
-
-    sprintf_s(buf, "BEST: %d", Game::bestScore);
-    UI::DrawCenteredText(buf, dataY, Config::COL_WHITE(), CLEAR_DATA_SIZE,
-        static_cast<int>(Config::SCREEN_W * POS_RATIO_MID_RIGHT));
+    UI::DrawCenteredText("AWAITING REBOOT...", CLEAR_DATA_Y, Config::COL_GRAY(), CLEAR_DATA_SIZE);
 
     UI::DrawButton(Buttons::btnOverRetry);
     UI::DrawButton(Buttons::btnOverMenu);

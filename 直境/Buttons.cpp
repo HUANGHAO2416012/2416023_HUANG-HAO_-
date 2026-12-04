@@ -2,9 +2,7 @@
 #include "Config.h"
 #include <cstdio>
 
-// ============================================================
-// 静的メンバ変数の実体定義
-// ============================================================
+#pragma region 静的メンバ変数の実体定義
 
 // ---- メインメニュー ----
 Button Buttons::btnStart;
@@ -26,6 +24,7 @@ Button Buttons::btnMenuPause;
 // ---- クリア画面 ----
 Button Buttons::btnNext;
 Button Buttons::btnClearRetry;
+Button Buttons::btnClearMenu;
 
 // ---- ゲームオーバー ----
 Button Buttons::btnOverRetry;
@@ -37,6 +36,8 @@ Button Buttons::btnExitCancel;
 
 // ---- レベルラベル文字列 ----
 char Buttons::s_levelLabels[Config::LEVEL_COUNT][16];
+
+#pragma endregion
 
 // ============================================================
 // レベルボタンのラベル文字列を取得
@@ -52,6 +53,10 @@ const char* Buttons::GetLevelLabel(int index)
     return s_levelLabels[index];
 }
 
+// ============================================================
+// ボタンの初期化
+// 全ボタンを生成し、配置・スタイルを設定する。
+// ============================================================
 // ============================================================
 // ボタンの初期化
 // 全ボタンを生成し、配置・スタイルを設定する。
@@ -89,7 +94,6 @@ void Buttons::Init(void)
         const int row = i / GRID_COLS;
         const int col = i % GRID_COLS;
 
-        // ラベル文字列を生成（"1"～"9"）
         sprintf_s(s_levelLabels[i], "%d", i + 1);
 
         btnLevels[i] = UI::MakeButton(
@@ -99,7 +103,6 @@ void Buttons::Init(void)
             s_levelLabels[i],
             ButtonStyle::BTN_OUTLINE);
 
-        // 解放状態を反映
         btnLevels[i].enabled = Config::LEVEL_UNLOCKED[i];
     }
 
@@ -109,8 +112,9 @@ void Buttons::Init(void)
         "", ButtonStyle::BTN_OUTLINE);
 
     // ---- ゲーム中のポーズボタン ----
+    // ★ 修正：画面外に出ないように、画面幅から引く
     btnPauseTop = UI::MakeButton(
-        Config::SCREEN_W + PAUSE_BTN_X, PAUSE_BTN_Y,
+        Config::SCREEN_W - PAUSE_BTN_WIDTH - PAUSE_BTN_X, PAUSE_BTN_Y,
         PAUSE_BTN_WIDTH, PAUSE_BTN_HEIGHT, "ポーズ", ButtonStyle::BTN_OUTLINE);
 
     // ---- ポーズメニュー ----
@@ -126,21 +130,34 @@ void Buttons::Init(void)
         centerX - BTN_WIDTH / 2, PAUSE_MENU_START_Y + PAUSE_MENU_GAP_Y * 2,
         BTN_WIDTH, BTN_HEIGHT, "タイトルへ戻る", ButtonStyle::BTN_OUTLINE);
 
-    // ---- クリア画面 ----
+    // ============================================================
+    // ---- クリア画面（3つのボタンを均等配置）----
+    // ============================================================
+    // 3つのボタンの合計幅と隙間を計算して、中央に配置する
+    const float totalWidth = (RESULT_BTN_WIDTH * 3.0f) + (RESULT_BTN_OFFSET * 2.0f);
+    const float startX = centerX - (totalWidth / 2.0f);
+
     btnClearRetry = UI::MakeButton(
-        centerX - RESULT_BTN_WIDTH - RESULT_BTN_OFFSET, RESULT_BTN_Y,
+        startX, RESULT_BTN_Y,
         RESULT_BTN_WIDTH, BTN_HEIGHT, "もう一度", ButtonStyle::BTN_OUTLINE);
 
     btnNext = UI::MakeButton(
-        centerX + RESULT_BTN_OFFSET, RESULT_BTN_Y,
+        startX + RESULT_BTN_WIDTH + RESULT_BTN_OFFSET, RESULT_BTN_Y,
         RESULT_BTN_WIDTH, BTN_HEIGHT, "次のステージ", ButtonStyle::BTN_FILLED);
 
+    btnClearMenu = UI::MakeButton(
+        startX + (RESULT_BTN_WIDTH + RESULT_BTN_OFFSET) * 2.0f, RESULT_BTN_Y,
+        RESULT_BTN_WIDTH, BTN_HEIGHT, "タイトルへ", ButtonStyle::BTN_OUTLINE);
+
     // ---- ゲームオーバー画面 ----
+    // 2つのボタンを中央に配置
+    const float overStartX = centerX - RESULT_BTN_WIDTH - (RESULT_BTN_OFFSET / 2.0f);
+
     btnOverRetry = UI::MakeButton(
-        centerX - RESULT_BTN_WIDTH - RESULT_BTN_OFFSET, RESULT_BTN_Y,
+        overStartX, RESULT_BTN_Y,
         RESULT_BTN_WIDTH, BTN_HEIGHT, "リトライ", ButtonStyle::BTN_DANGER);
 
     btnOverMenu = UI::MakeButton(
-        centerX + RESULT_BTN_OFFSET, RESULT_BTN_Y,
+        overStartX + RESULT_BTN_WIDTH + RESULT_BTN_OFFSET, RESULT_BTN_Y,
         RESULT_BTN_WIDTH, BTN_HEIGHT, "タイトルへ", ButtonStyle::BTN_OUTLINE);
 }

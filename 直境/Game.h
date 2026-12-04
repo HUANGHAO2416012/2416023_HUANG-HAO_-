@@ -37,10 +37,10 @@ public:
     static constexpr float NORMAL_BGM_PITCH = 1.0f; // 通常時のピッチ
     static constexpr float SLOW_BGM_PITCH = 0.7f; // 時間減速時のピッチ
 
-    // ---- 定数：スコア計算 ----
-    static constexpr int SCORE_BASE = 12500;             // 基礎スコア
-    static constexpr int SCORE_PENALTY_PER_SEC = 30;     // 1秒ごとの減点
-    static constexpr int SCORE_OVER = 8500;              // ゲームオーバー時のスコア
+    //// ---- 定数：スコア計算 ----
+    //static constexpr int SCORE_BASE = 12500;             // 基礎スコア
+    //static constexpr int SCORE_PENALTY_PER_SEC = 30;     // 1秒ごとの減点
+    //static constexpr int SCORE_OVER = 8500;              // ゲームオーバー時のスコア
 
     // ---- 定数：星の判定時間 ----
     static constexpr float STAR_3_TIME = 45.0f; // 45秒以内で3つ星
@@ -68,8 +68,8 @@ public:
     // ============================================================
     // スコア・タイム
     // ============================================================
-    static int   currentScore; // 今回のスコア
-    static int   bestScore;    // ベストスコア
+    //static int   currentScore; // 今回のスコア
+    //static int   bestScore;    // ベストスコア
     static float levelTimer;   // レベル経過時間
     static float finalTime;    // クリア時の最終タイム
     static float bestTime;     // ベストタイム

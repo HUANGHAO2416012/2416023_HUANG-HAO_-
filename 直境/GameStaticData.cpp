@@ -51,11 +51,11 @@ bool      Game::quitGame = false;
 // スコア・タイム
 // ============================================================
 
-// 今回のスコア（初期値は0）
-int   Game::currentScore = 0;
-
-// ベストスコア（定数 INIT_BEST_SCORE で初期化）
-int   Game::bestScore = Game::INIT_BEST_SCORE;
+//// 今回のスコア（初期値は0）
+//int   Game::currentScore = 0;
+//
+//// ベストスコア（定数 INIT_BEST_SCORE で初期化）
+//int   Game::bestScore = Game::INIT_BEST_SCORE;
 
 // レベルの経過時間（秒）
 float Game::levelTimer = 0.0f;

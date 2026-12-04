@@ -14,6 +14,7 @@
 class Buttons
 {
 public:
+
     // ---- 定数：ボタンの基本サイズ ----
     static constexpr float BTN_WIDTH = 360.0f; // 標準ボタンの幅
     static constexpr float BTN_HEIGHT = 68.0f;  // 標準ボタンの高さ
@@ -77,6 +78,7 @@ public:
     // ---- ボタン実体（クリア画面）----
     static Button btnNext;       // 次のステージ
     static Button btnClearRetry; // もう一度
+	static Button btnClearMenu;  // タイトルへ戻る
 
     // ---- ボタン実体（ゲームオーバー）----
     static Button btnOverRetry; // リトライ

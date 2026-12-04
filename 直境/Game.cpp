@@ -78,6 +78,9 @@ bool Game::CheckCircleRect(float cx, float cy, float r,
 // ============================================================
 // プレイヤーの更新（重力・壁反射を含むピンボール物理）
 // ============================================================
+// ============================================================
+// プレイヤーの更新（重力・壁反射を含むピンボール物理）
+// ============================================================
 bool Game::UpdatePlayer(float timeScale)
 {
     if (!player.IsMoving())
@@ -89,11 +92,11 @@ bool Game::UpdatePlayer(float timeScale)
     float vy = player.GetVY();
 
     // 横方向の空気抵抗（減速）
-    vx *= 0.999f;
-    vy *= 0.999f;
+    vx *= 0.998f;
+    vy *= 0.998f;
 
     // 右方向への微力な推進力（左の壁で永久に往復するのを防ぐ）
-    constexpr float BASE_PUSH = 0.2f; // 从 0.1f 提升到 0.2f
+    constexpr float BASE_PUSH = 0.2f;
     if (vx < BASE_PUSH) vx += BASE_PUSH;
 
     float nextX = player.GetX() + vx * timeScale;
@@ -115,7 +118,18 @@ bool Game::UpdatePlayer(float timeScale)
         nextX = radius;
         vx = -vx * Config::BOUNCE_FACTOR;
     }
-    // ※右側は壁を作らない（画面外まで飛べるようにする。カメラが追従）
+
+    // ========================================================
+    // 右側の空気壁判定
+    // ポータルの右端から少し余裕を持たせた位置に壁を作る
+    // ========================================================
+    float portalRightEdge = portal.GetX() + (portal.GetWidth() * 0.5f) + 100.0f;
+
+    if (nextX + radius > portalRightEdge)
+    {
+        nextX = portalRightEdge - radius;
+        vx = -vx * Config::BOUNCE_FACTOR; // 左へ跳ね返る
+    }
 
     player.SetPosition(nextX, nextY);
     player.SetVelocity(vx, vy);
@@ -129,7 +143,6 @@ bool Game::UpdatePlayer(float timeScale)
 
     return false;
 }
-
 // ============================================================
 // カメラの追従更新
 // ============================================================
