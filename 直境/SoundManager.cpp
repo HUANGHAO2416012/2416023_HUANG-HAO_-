@@ -1,10 +1,10 @@
-#include "SoundManager.h"
+ï»¿#include "SoundManager.h"
 #include "config.h"
 
-// ƒRƒ“ƒXƒgƒ‰ƒNƒ^Fƒƒ“ƒo•Ï”‚Ì‰Šú‰»
+// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿ï¼šãƒ¡ãƒ³ãƒå¤‰æ•°ã®åˆæœŸåŒ–
 SoundManager::SoundManager()
     : currentBgmHandle_(-1)
-    , currentFreq_(0) // š ’Ç‰ÁF‰Šú‰»
+    , currentFreq_(0) // â˜… è¿½åŠ ï¼šåˆæœŸåŒ–
 {
 }
 
@@ -15,31 +15,31 @@ SoundManager::~SoundManager()
 
 bool SoundManager::Init()
 {
-    // •K—v‚É‰‚¶‚Ä‰Šú‰»ˆ—iŒ»ó‚ÍŠO•”‚©‚çƒnƒ“ƒhƒ‹‚ğ“n‚·‚½‚ß‹ój
+    // å¿…è¦ã«å¿œã˜ã¦åˆæœŸåŒ–å‡¦ç†ï¼ˆç¾çŠ¶ã¯å¤–éƒ¨ã‹ã‚‰ãƒãƒ³ãƒ‰ãƒ«ã‚’æ¸¡ã™ãŸã‚ç©ºï¼‰
     return true;
 }
 
 void SoundManager::PlayBgm(int handle)
 {
-    // –³Œø‚Èƒnƒ“ƒhƒ‹A‚Ü‚½‚ÍŠù‚É“¯‚¶BGM‚ªÄ¶’†‚Ìê‡‚ÍƒXƒLƒbƒv
+    // ç„¡åŠ¹ãªãƒãƒ³ãƒ‰ãƒ«ã€ã¾ãŸã¯æ—¢ã«åŒã˜BGMãŒå†ç”Ÿä¸­ã®å ´åˆã¯ã‚¹ã‚­ãƒƒãƒ—
     if (handle == -1 || handle == currentBgmHandle_)
     {
         return;
     }
 
-    StopBgm(); // Šù‘¶‚ÌBGM‚ğ~‚ß‚é
+    StopBgm(); // æ—¢å­˜ã®BGMã‚’æ­¢ã‚ã‚‹
 
     currentBgmHandle_ = handle;
 
-    // ‰¹—Ê‚Ìİ’è
+    // éŸ³é‡ã®è¨­å®š
     ChangeVolumeSoundMem(DEFAULT_VOLUME, currentBgmHandle_);
 
-    // ƒsƒbƒ`iü”g”j‚ğ’Êí‚ÌŠî€’l‚É–ß‚·
+    // ãƒ”ãƒƒãƒï¼ˆå‘¨æ³¢æ•°ï¼‰ã‚’é€šå¸¸ã®åŸºæº–å€¤ã«æˆ»ã™
     int normalFreq = static_cast<int>(BASE_FREQUENCY * NORMAL_PITCH);
     SetFrequencySoundMem(normalFreq, currentBgmHandle_);
-    currentFreq_ = normalFreq; // ‹L‰¯‚ğXV
+    currentFreq_ = normalFreq; // è¨˜æ†¶ã‚’æ›´æ–°
 
-    // š ‚±‚ê‚ª”²‚¯‚Ä‚¢‚Ü‚µ‚½Iƒ‹[ƒvÄ¶‚ğŠJn‚·‚é
+    // â˜… ã“ã‚ŒãŒæŠœã‘ã¦ã„ã¾ã—ãŸï¼ãƒ«ãƒ¼ãƒ—å†ç”Ÿã‚’é–‹å§‹ã™ã‚‹
     PlaySoundMem(currentBgmHandle_, DX_PLAYTYPE_LOOP);
 }
 
@@ -56,16 +56,16 @@ void SoundManager::SetBgmPitch(float pitch)
 {
     if (currentBgmHandle_ == -1) return;
 
-    // –Ú•W‚Æ‚·‚éü”g”‚ğŒvZ
+    // ç›®æ¨™ã¨ã™ã‚‹å‘¨æ³¢æ•°ã‚’è¨ˆç®—
     int targetFreq = static_cast<int>(BASE_FREQUENCY * pitch);
 
-    // š C³F‘O‰ñ‚Æ“¯‚¶ü”g”‚È‚çAAPI‚ğŒÄ‚Î‚¸‚ÉƒXƒLƒbƒv‚·‚éi–hUEÅ“K‰»j
+    // â˜… ä¿®æ­£ï¼šå‰å›ã¨åŒã˜å‘¨æ³¢æ•°ãªã‚‰ã€APIã‚’å‘¼ã°ãšã«ã‚¹ã‚­ãƒƒãƒ—ã™ã‚‹ï¼ˆé˜²æŒ¯ãƒ»æœ€é©åŒ–ï¼‰
     if (targetFreq == currentFreq_)
     {
         return;
     }
 
-    // ü”g”‚ğ•ÏX‚µA‹L‰¯‚·‚é
+    // å‘¨æ³¢æ•°ã‚’å¤‰æ›´ã—ã€è¨˜æ†¶ã™ã‚‹
     SetFrequencySoundMem(targetFreq, currentBgmHandle_);
     currentFreq_ = targetFreq;
 }

@@ -1,109 +1,109 @@
-#pragma once
+ï»¿#pragma once
 #include <map>
 #include "DxLib.h"
 #include "Config.h"
 
 // ============================================================
-// ButtonStyle —ñ‹“Œ^
-// ƒ{ƒ^ƒ“‚Ì•`‰æƒXƒ^ƒCƒ‹‚ğ•\‚·B
+// ButtonStyle åˆ—æŒ™å‹
+// ãƒœã‚¿ãƒ³ã®æç”»ã‚¹ã‚¿ã‚¤ãƒ«ã‚’è¡¨ã™ã€‚
 // ============================================================
 enum class ButtonStyle
 {
-    BTN_OUTLINE,     // ˜gü‚Ì‚İi’Êíƒ{ƒ^ƒ“j
-    BTN_FILLED,      // “h‚è‚Â‚Ô‚µi‹­’²ƒ{ƒ^ƒ“j
-    BTN_DANGER,      // Ô“h‚èiŠëŒ¯‘€ìj
-    BTN_DANGER_OUT   // Ô˜g‚Ì‚İiŠëŒ¯‘€ì‚ÌT‚¦‚ß”Åj
+    BTN_OUTLINE,     // æ ç·šã®ã¿ï¼ˆé€šå¸¸ãƒœã‚¿ãƒ³ï¼‰
+    BTN_FILLED,      // å¡—ã‚Šã¤ã¶ã—ï¼ˆå¼·èª¿ãƒœã‚¿ãƒ³ï¼‰
+    BTN_DANGER,      // èµ¤å¡—ã‚Šï¼ˆå±é™ºæ“ä½œï¼‰
+    BTN_DANGER_OUT   // èµ¤æ ã®ã¿ï¼ˆå±é™ºæ“ä½œã®æ§ãˆã‚ç‰ˆï¼‰
 };
 
 // ============================================================
-// Button ƒNƒ‰ƒX
-// UI ƒ{ƒ^ƒ“‚Ìƒf[ƒ^‚ğ•Û‚·‚é POD •—ƒNƒ‰ƒXB
-// Àƒf[ƒ^‚Í public ‚ÅŒöŠJ‚µAUI ƒNƒ‰ƒX‚ÌŠÖ”‚©‚çXVE•`‰æ‚·‚éB
+// Button ã‚¯ãƒ©ã‚¹
+// UI ãƒœã‚¿ãƒ³ã®ãƒ‡ãƒ¼ã‚¿ã‚’ä¿æŒã™ã‚‹ POD é¢¨ã‚¯ãƒ©ã‚¹ã€‚
+// å®Ÿãƒ‡ãƒ¼ã‚¿ã¯ public ã§å…¬é–‹ã—ã€UI ã‚¯ãƒ©ã‚¹ã®é–¢æ•°ã‹ã‚‰æ›´æ–°ãƒ»æç”»ã™ã‚‹ã€‚
 // ============================================================
 class Button
 {
 public:
-    // ---- ”z’uiƒXƒNƒŠ[ƒ“À•Wj----
-    float x = 0.0f;          // ¶ãXÀ•W
-    float y = 0.0f;          // ¶ãYÀ•W
-    float w = 0.0f;          // •
-    float h = 0.0f;          // ‚‚³
+    // ---- é…ç½®ï¼ˆã‚¹ã‚¯ãƒªãƒ¼ãƒ³åº§æ¨™ï¼‰----
+    float x = 0.0f;          // å·¦ä¸ŠXåº§æ¨™
+    float y = 0.0f;          // å·¦ä¸ŠYåº§æ¨™
+    float w = 0.0f;          // å¹…
+    float h = 0.0f;          // é«˜ã•
 
-    // ---- •\¦ ----
-    const char* label = nullptr;                          // •\¦•¶š—ñ
-    ButtonStyle style = ButtonStyle::BTN_OUTLINE;         // •`‰æƒXƒ^ƒCƒ‹
+    // ---- è¡¨ç¤º ----
+    const char* label = nullptr;                          // è¡¨ç¤ºæ–‡å­—åˆ—
+    ButtonStyle style = ButtonStyle::BTN_OUTLINE;         // æç”»ã‚¹ã‚¿ã‚¤ãƒ«
 
-    // ---- ó‘Ô ----
-    bool hovered = false;    // ƒ}ƒEƒX‚ªæ‚Á‚Ä‚¢‚é‚©
-    bool clicked = false;    // ‚±‚ÌƒtƒŒ[ƒ€‚ÅŠm’è‚³‚ê‚½‚©iƒ}ƒEƒX or ƒpƒbƒhj
-    bool enabled = false;    // —LŒø‚©ifalse ‚È‚çƒOƒŒ[ƒAƒEƒgE“ü—Í•s‰Âj
-    bool focused = false;    // ƒpƒbƒhƒiƒrƒQ[ƒVƒ‡ƒ“‚Å‘I‘ğ‚³‚ê‚Ä‚¢‚é‚©
+    // ---- çŠ¶æ…‹ ----
+    bool hovered = false;    // ãƒã‚¦ã‚¹ãŒä¹—ã£ã¦ã„ã‚‹ã‹
+    bool clicked = false;    // ã“ã®ãƒ•ãƒ¬ãƒ¼ãƒ ã§ç¢ºå®šã•ã‚ŒãŸã‹ï¼ˆãƒã‚¦ã‚¹ or ãƒ‘ãƒƒãƒ‰ï¼‰
+    bool enabled = false;    // æœ‰åŠ¹ã‹ï¼ˆfalse ãªã‚‰ã‚°ãƒ¬ãƒ¼ã‚¢ã‚¦ãƒˆãƒ»å…¥åŠ›ä¸å¯ï¼‰
+    bool focused = false;    // ãƒ‘ãƒƒãƒ‰ãƒŠãƒ“ã‚²ãƒ¼ã‚·ãƒ§ãƒ³ã§é¸æŠã•ã‚Œã¦ã„ã‚‹ã‹
 };
 
 // ============================================================
-// UI ƒNƒ‰ƒX
-// ƒ}ƒEƒXEƒpƒbƒh‹¤—p‚Ì UI •”•i‚ğ’ñ‹Ÿ‚·‚éi‘S staticjB
+// UI ã‚¯ãƒ©ã‚¹
+// ãƒã‚¦ã‚¹ãƒ»ãƒ‘ãƒƒãƒ‰å…±ç”¨ã® UI éƒ¨å“ã‚’æä¾›ã™ã‚‹ï¼ˆå…¨ staticï¼‰ã€‚
 // ============================================================
 class UI
 {
 public:
 
-    // ---- ’è”FŠp“xE”Šw ----
-    static constexpr float PI = 3.14159265358979323846f; // ‰~ü—¦
+    // ---- å®šæ•°ï¼šè§’åº¦ãƒ»æ•°å­¦ ----
+    static constexpr float PI = 3.14159265358979323846f; // å††å‘¨ç‡
 
-    // ---- ’è”FƒtƒHƒ“ƒg ----
-    static constexpr int FONT_SIZE_BTN = 24; // ƒ{ƒ^ƒ“‚ÌƒtƒHƒ“ƒgƒTƒCƒY
-    static constexpr int FONT_THICKNESS = 0;  // ƒtƒHƒ“ƒg‚Ì‘¾‚³i0=×‘Ìj
-    static constexpr int FONT_FALLBACK_THICKNESS = 1;  // ƒtƒH[ƒ‹ƒoƒbƒN‚Ì‘¾‚³
+    // ---- å®šæ•°ï¼šãƒ•ã‚©ãƒ³ãƒˆ ----
+    static constexpr int FONT_SIZE_BTN = 24; // ãƒœã‚¿ãƒ³ã®ãƒ•ã‚©ãƒ³ãƒˆã‚µã‚¤ã‚º
+    static constexpr int FONT_THICKNESS = 0;  // ãƒ•ã‚©ãƒ³ãƒˆã®å¤ªã•ï¼ˆ0=ç´°ä½“ï¼‰
+    static constexpr int FONT_FALLBACK_THICKNESS = 1;  // ãƒ•ã‚©ãƒ¼ãƒ«ãƒãƒƒã‚¯æ™‚ã®å¤ªã•
 
-    // ---- ’è”Fƒ{ƒ^ƒ“•`‰æ ----
-    static constexpr int BTN_CORNER_LEN = 15; // l‹÷‚Ì‘•üü‚Ì’·‚³
-    static constexpr int BTN_CORNER_OFFSET = 3;  // Šp‚©‚ç­‚µ—£‚·ƒIƒtƒZƒbƒg
-    static constexpr int BTN_CORNER_WIDTH = 2;  // ‘•üü‚Ì‘¾‚³
-    static constexpr int BTN_HOVER_ALPHA = 40; // ƒzƒo[‚Ì‰ÁZ‡¬‚Ì‹­‚³
+    // ---- å®šæ•°ï¼šãƒœã‚¿ãƒ³æç”» ----
+    static constexpr int BTN_CORNER_LEN = 15; // å››éš…ã®è£…é£¾ç·šã®é•·ã•
+    static constexpr int BTN_CORNER_OFFSET = 3;  // è§’ã‹ã‚‰å°‘ã—é›¢ã™ã‚ªãƒ•ã‚»ãƒƒãƒˆ
+    static constexpr int BTN_CORNER_WIDTH = 2;  // è£…é£¾ç·šã®å¤ªã•
+    static constexpr int BTN_HOVER_ALPHA = 40; // ãƒ›ãƒãƒ¼æ™‚ã®åŠ ç®—åˆæˆã®å¼·ã•
 
-    // ---- ’è”F–³Œøƒ{ƒ^ƒ“‚Ì”wŒiF ----
+    // ---- å®šæ•°ï¼šç„¡åŠ¹ãƒœã‚¿ãƒ³ã®èƒŒæ™¯è‰² ----
     static constexpr int DISABLED_BG_R = 20;
     static constexpr int DISABLED_BG_G = 30;
     static constexpr int DISABLED_BG_B = 40;
 
-    // ---- ’è”F”­ŒõƒeƒLƒXƒg ----
-    static constexpr int GLOW_OFFSET = 1;  // ”­Œõ‚ÌL‚ª‚èiƒsƒNƒZƒ‹j
-    static constexpr int GLOW_BLEND_ALPHA = 50; // ‰ÁZ‡¬‚Ì‹­‚³
+    // ---- å®šæ•°ï¼šç™ºå…‰ãƒ†ã‚­ã‚¹ãƒˆ ----
+    static constexpr int GLOW_OFFSET = 1;  // ç™ºå…‰ã®åºƒãŒã‚Šï¼ˆãƒ”ã‚¯ã‚»ãƒ«ï¼‰
+    static constexpr int GLOW_BLEND_ALPHA = 50; // åŠ ç®—åˆæˆã®å¼·ã•
 
-    // ---- ’è”F¯‚Ì•`‰æ ----
-    static constexpr int   STAR_VERTEX_COUNT = 10;         // ’¸“_”i5äŠ¯~2j
-    static constexpr float STAR_ANGLE_STEP = PI / 5.0f;  // ’¸“_ŠÔ‚ÌŠp“x
-    static constexpr int   STAR_LINE_WIDTH = 2;          // ˜gü‚Ì‘¾‚³
+    // ---- å®šæ•°ï¼šæ˜Ÿã®æç”» ----
+    static constexpr int   STAR_VERTEX_COUNT = 10;         // é ‚ç‚¹æ•°ï¼ˆ5èŠ’æ˜ŸÃ—2ï¼‰
+    static constexpr float STAR_ANGLE_STEP = PI / 5.0f;  // é ‚ç‚¹é–“ã®è§’åº¦
+    static constexpr int   STAR_LINE_WIDTH = 2;          // æ ç·šã®å¤ªã•
 
-    // ---- ’è”FŒÊ‚Ì•`‰æ ----
-    static constexpr int ARC_SEGMENTS = 32; // ŒÊ‚Ì•ªŠ„”
-    static constexpr int ARC_THICKNESS = 4;  // ŒÊ‚Ì‘¾‚³
+    // ---- å®šæ•°ï¼šå¼§ã®æç”» ----
+    static constexpr int ARC_SEGMENTS = 32; // å¼§ã®åˆ†å‰²æ•°
+    static constexpr int ARC_THICKNESS = 4;  // å¼§ã®å¤ªã•
 
-    // ---- ’è”FŒ®ƒAƒCƒRƒ“ ----
-    static constexpr float LOCK_BODY_RATIO = 0.65f; // –{‘Ì‚Ì‚‚³”ä—¦
-    static constexpr int   LOCK_ARC_INSET = 4;     // ŒÊ‚Ì“à‘¤ƒIƒtƒZƒbƒg
-    static constexpr int   LOCK_KEYHOLE_R = 4;     // Œ®ŒŠ‚Ì”¼Œa
+    // ---- å®šæ•°ï¼šéµã‚¢ã‚¤ã‚³ãƒ³ ----
+    static constexpr float LOCK_BODY_RATIO = 0.65f; // æœ¬ä½“ã®é«˜ã•æ¯”ç‡
+    static constexpr int   LOCK_ARC_INSET = 4;     // å¼§ã®å†…å´ã‚ªãƒ•ã‚»ãƒƒãƒˆ
+    static constexpr int   LOCK_KEYHOLE_R = 4;     // éµç©´ã®åŠå¾„
 
-    // ---- ’è”F–ß‚é–îˆó ----
+    // ---- å®šæ•°ï¼šæˆ»ã‚‹çŸ¢å° ----
     static constexpr int ARROW_LINE_WIDTH = 4;
 
-    // ---- ’è”FƒeƒbƒNƒ‰ƒCƒ“i”wŒiƒOƒŠƒbƒhj ----
-    static constexpr int GRID_SPACING = 80; // ƒOƒŠƒbƒh‚ÌŠÔŠu
-    static constexpr int GRID_LINE_WIDTH = 1;  // ƒOƒŠƒbƒhü‚Ì‘¾‚³
-    static constexpr int GRID_BLEND_ALPHA = 15; // ‰ÁZ‡¬‚Ì‹­‚³
+    // ---- å®šæ•°ï¼šãƒ†ãƒƒã‚¯ãƒ©ã‚¤ãƒ³ï¼ˆèƒŒæ™¯ã‚°ãƒªãƒƒãƒ‰ï¼‰ ----
+    static constexpr int GRID_SPACING = 80; // ã‚°ãƒªãƒƒãƒ‰ã®é–“éš”
+    static constexpr int GRID_LINE_WIDTH = 1;  // ã‚°ãƒªãƒƒãƒ‰ç·šã®å¤ªã•
+    static constexpr int GRID_BLEND_ALPHA = 15; // åŠ ç®—åˆæˆã®å¼·ã•
 
-    // ---- ƒ}ƒEƒX“ü—Í ----
-    static void UpdateMouse(void);          // –ˆƒtƒŒ[ƒ€æ“ª‚ÅŒÄ‚Ô
-    static bool IsMouseClicked(void);       // ¶ƒNƒŠƒbƒNuuŠÔv‚¾‚¯ true
+    // ---- ãƒã‚¦ã‚¹å…¥åŠ› ----
+    static void UpdateMouse(void);          // æ¯ãƒ•ãƒ¬ãƒ¼ãƒ å…ˆé ­ã§å‘¼ã¶
+    static bool IsMouseClicked(void);       // å·¦ã‚¯ãƒªãƒƒã‚¯ã€Œç¬é–“ã€ã ã‘ true
 
-    // ---- ƒ{ƒ^ƒ“ ----
+    // ---- ãƒœã‚¿ãƒ³ ----
     static Button MakeButton(float x, float y, float w, float h,
         const char* label, ButtonStyle style);
     static void UpdateButton(Button& btn);
     static void DrawButton(const Button& btn);
 
-    // ---- ƒeƒLƒXƒg ----
+    // ---- ãƒ†ã‚­ã‚¹ãƒˆ ----
     static void DrawGlowText(const char* text, int x, int y,
         unsigned int color, int size);
     static void DrawCenteredText(const char* text, int y,
@@ -111,27 +111,27 @@ public:
     static void DrawCenteredGlowText(const char* text, int y,
         unsigned int color, int size, int centerX = -1);
 
-    // ---- ƒAƒCƒRƒ“ ----
+    // ---- ã‚¢ã‚¤ã‚³ãƒ³ ----
     static void DrawStar(int cx, int cy, int outerR, int innerR,
         unsigned int color, bool filled);
     static void DrawLock(int cx, int cy, int size, unsigned int color);
     static void DrawBackArrow(int cx, int cy, int size, unsigned int color);
 
-    // ---- ƒI[ƒo[ƒŒƒC ----
+    // ---- ã‚ªãƒ¼ãƒãƒ¼ãƒ¬ã‚¤ ----
     static void DrawOverlay(int alpha);
     static void DrawTechLines(void);
 
 private:
 
-    // ---- ƒ}ƒEƒXó‘Ô ----
-    static bool s_mouseClicked;   // ¶ƒNƒŠƒbƒNuuŠÔvƒtƒ‰ƒO
-    static int  s_prevMouse;      // ‘OƒtƒŒ[ƒ€‚Ìƒ}ƒEƒXó‘Ô
+    // ---- ãƒã‚¦ã‚¹çŠ¶æ…‹ ----
+    static bool s_mouseClicked;   // å·¦ã‚¯ãƒªãƒƒã‚¯ã€Œç¬é–“ã€ãƒ•ãƒ©ã‚°
+    static int  s_prevMouse;      // å‰ãƒ•ãƒ¬ãƒ¼ãƒ ã®ãƒã‚¦ã‚¹çŠ¶æ…‹
 
-    // ---- ƒtƒHƒ“ƒgƒLƒƒƒbƒVƒ… ----
+    // ---- ãƒ•ã‚©ãƒ³ãƒˆã‚­ãƒ£ãƒƒã‚·ãƒ¥ ----
     static std::map<int, int> s_fontCache;
     static int GetFontHandle(int size);
 
-    // ---- “à•”ƒwƒ‹ƒp[ ----
+    // ---- å†…éƒ¨ãƒ˜ãƒ«ãƒ‘ãƒ¼ ----
     static void DrawTextInBox(const char* text,
         int x1, int y1, int x2, int y2,
         unsigned int color, int size);

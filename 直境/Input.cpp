@@ -1,13 +1,13 @@
-#include "Input.h"
-#include "UI.h"      // g_mouseClicked ‚ğg‚¤‚½‚ß
+ï»¿#include "Input.h"
+#include "UI.h"      // g_mouseClicked ã‚’ä½¿ã†ãŸã‚
 
 // ============================================================
-// ƒtƒ@ƒCƒ‹“à’è”iŠO•”‚ÉŒöŠJ‚µ‚È‚¢j
+// ãƒ•ã‚¡ã‚¤ãƒ«å†…å®šæ•°ï¼ˆå¤–éƒ¨ã«å…¬é–‹ã—ãªã„ï¼‰
 // ============================================================
 
 
 // ============================================================
-// Ã“Iƒƒ“ƒo•Ï”‚ÌÀ‘Ì’è‹`
+// é™çš„ãƒ¡ãƒ³ãƒå¤‰æ•°ã®å®Ÿä½“å®šç¾©
 // ============================================================
 int   Input::s_prevPad = 0;
 int   Input::s_currPad = 0;
@@ -28,7 +28,7 @@ bool Input::s_prevRight = false;
 bool Input::s_prevEsc = false;
 
 // ============================================================
-// “à•”ƒwƒ‹ƒp[F\šƒL[ or ƒXƒeƒBƒbƒN‚Ì‰Ÿ‰ºó‘Ô
+// å†…éƒ¨ãƒ˜ãƒ«ãƒ‘ãƒ¼ï¼šåå­—ã‚­ãƒ¼ or ã‚¹ãƒ†ã‚£ãƒƒã‚¯ã®æŠ¼ä¸‹çŠ¶æ…‹
 // ============================================================
 bool Input::IsUpHeld(void)
 {
@@ -51,30 +51,30 @@ bool Input::IsRightHeld(void)
 }
 
 // ============================================================
-// –ˆƒtƒŒ[ƒ€‚ÌXV
-// ‚±‚±‚Å‘S trigger ‚ğˆê“x‚¾‚¯ŒvZ‚·‚éB
-// ˆÈ~‚Ì MenuXxx / PauseTriggered ‚Í‚±‚ÌŒ‹‰Ê‚ğ•Ô‚·‚¾‚¯B
+// æ¯ãƒ•ãƒ¬ãƒ¼ãƒ ã®æ›´æ–°
+// ã“ã“ã§å…¨ trigger ã‚’ä¸€åº¦ã ã‘è¨ˆç®—ã™ã‚‹ã€‚
+// ä»¥é™ã® MenuXxx / PauseTriggered ã¯ã“ã®çµæœã‚’è¿”ã™ã ã‘ã€‚
 // ============================================================
 void Input::Update(void)
 {
-    // ƒpƒbƒh‚Ìƒ{ƒ^ƒ“ó‘Ô‚ğXV
+    // ãƒ‘ãƒƒãƒ‰ã®ãƒœã‚¿ãƒ³çŠ¶æ…‹ã‚’æ›´æ–°
     s_prevPad = s_currPad;
     s_currPad = GetJoypadInputState(DX_INPUT_PAD1);
 
-    // ƒXƒeƒBƒbƒN’l‚Ìæ“¾i-1000`1000j
+    // ã‚¹ãƒ†ã‚£ãƒƒã‚¯å€¤ã®å–å¾—ï¼ˆ-1000ï½1000ï¼‰
     int rawX = 0;
     int rawY = 0;
     GetJoypadAnalogInput(&rawX, &rawY, DX_INPUT_PAD1);
 
-    // ƒfƒbƒhƒ][ƒ““K—p
+    // ãƒ‡ãƒƒãƒ‰ã‚¾ãƒ¼ãƒ³é©ç”¨
     if (rawX > -DEADZONE && rawX < DEADZONE) rawX = 0;
     if (rawY > -DEADZONE && rawY < DEADZONE) rawY = 0;
 
-    // ³‹K‰»
+    // æ­£è¦åŒ–
     s_axisX = static_cast<float>(rawX) * AXIS_SCALE;
     s_axisY = static_cast<float>(rawY) * AXIS_SCALE;
 
-    // ---- •ûŒü‚Ì trigger ŒvZ ----
+    // ---- æ–¹å‘ã® trigger è¨ˆç®— ----
     const bool up = IsUpHeld();
     const bool down = IsDownHeld();
     const bool left = IsLeftHeld();
@@ -90,14 +90,14 @@ void Input::Update(void)
     s_prevLeft = left;
     s_prevRight = right;
 
-    // ---- Escape ‚Ì trigger ŒvZ ----
+    // ---- Escape ã® trigger è¨ˆç®— ----
     const bool esc = (CheckHitKey(KEY_INPUT_ESCAPE) != 0);
     s_escTrig = esc && !s_prevEsc;
     s_prevEsc = esc;
 }
 
 // ============================================================
-// ƒpƒbƒhÚ‘±ƒ`ƒFƒbƒN
+// ãƒ‘ãƒƒãƒ‰æ¥ç¶šãƒã‚§ãƒƒã‚¯
 // ============================================================
 bool Input::IsPadConnected(void)
 {
@@ -105,7 +105,7 @@ bool Input::IsPadConnected(void)
 }
 
 // ============================================================
-// ¶‚Ìƒpƒbƒh“ü—Í
+// ç”Ÿã®ãƒ‘ãƒƒãƒ‰å…¥åŠ›
 // ============================================================
 bool Input::IsPadPressed(int button)
 {
@@ -121,27 +121,27 @@ float Input::GetPadAxisX(void) { return s_axisX; }
 float Input::GetPadAxisY(void) { return s_axisY; }
 
 // ============================================================
-// ƒƒjƒ…[—p’ŠÛ“ü—Í
-// Update ‚ÅŒvZÏ‚İ‚Ì’l‚ğ•Ô‚·‚¾‚¯i•›ì—p‚È‚µj
+// ãƒ¡ãƒ‹ãƒ¥ãƒ¼ç”¨æŠ½è±¡å…¥åŠ›
+// Update ã§è¨ˆç®—æ¸ˆã¿ã®å€¤ã‚’è¿”ã™ã ã‘ï¼ˆå‰¯ä½œç”¨ãªã—ï¼‰
 // ============================================================
 bool Input::MenuUp(void) { return s_upTrig; }
 bool Input::MenuDown(void) { return s_downTrig; }
 bool Input::MenuLeft(void) { return s_leftTrig; }
 bool Input::MenuRight(void) { return s_rightTrig; }
 
-// Šm”FFA ƒ{ƒ^ƒ“i‰Ÿ‚µ‚½uŠÔj or ƒ}ƒEƒX¶ƒNƒŠƒbƒNi‰Ÿ‚µ‚½uŠÔj
+// ç¢ºèªï¼šA ãƒœã‚¿ãƒ³ï¼ˆæŠ¼ã—ãŸç¬é–“ï¼‰ or ãƒã‚¦ã‚¹å·¦ã‚¯ãƒªãƒƒã‚¯ï¼ˆæŠ¼ã—ãŸç¬é–“ï¼‰
 bool Input::MenuConfirm(void)
 {
     return IsPadTriggered(PAD_INPUT_A) || UI::IsMouseClicked();
 }
 
-// ƒLƒƒƒ“ƒZƒ‹FB ƒ{ƒ^ƒ“i‰Ÿ‚µ‚½uŠÔj or Escapei‰Ÿ‚µ‚½uŠÔj
+// ã‚­ãƒ£ãƒ³ã‚»ãƒ«ï¼šB ãƒœã‚¿ãƒ³ï¼ˆæŠ¼ã—ãŸç¬é–“ï¼‰ or Escapeï¼ˆæŠ¼ã—ãŸç¬é–“ï¼‰
 bool Input::MenuCancel(void)
 {
     return IsPadTriggered(PAD_INPUT_B) || s_escTrig;
 }
 
-// ƒ|[ƒYFSTARTi‰Ÿ‚µ‚½uŠÔj or Escapei‰Ÿ‚µ‚½uŠÔj
+// ãƒãƒ¼ã‚ºï¼šSTARTï¼ˆæŠ¼ã—ãŸç¬é–“ï¼‰ or Escapeï¼ˆæŠ¼ã—ãŸç¬é–“ï¼‰
 bool Input::PauseTriggered(void)
 {
     return IsPadTriggered(PAD_INPUT_START) || s_escTrig;

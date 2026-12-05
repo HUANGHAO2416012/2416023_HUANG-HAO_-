@@ -1,21 +1,21 @@
-#pragma once
+ï»¿#pragma once
 #include "DxLib.h"
 
 // ============================================================
-// ƒTƒEƒ“ƒhŠÇ—ƒNƒ‰ƒX
-// BGM‚âSE‚Ì“Ç‚İ‚İAÄ¶A’â~Aƒsƒbƒ`•ÏX‚ğˆêŒ³ŠÇ—‚·‚é
+// ã‚µã‚¦ãƒ³ãƒ‰ç®¡ç†ã‚¯ãƒ©ã‚¹
+// BGMã‚„SEã®èª­ã¿è¾¼ã¿ã€å†ç”Ÿã€åœæ­¢ã€ãƒ”ãƒƒãƒå¤‰æ›´ã‚’ä¸€å…ƒç®¡ç†ã™ã‚‹
 // ============================================================
 class SoundManager
 {
    
 public:
 
-    // ƒ}ƒWƒbƒNƒiƒ“ƒo[‚Ì”rœ
+    // ãƒã‚¸ãƒƒã‚¯ãƒŠãƒ³ãƒãƒ¼ã®æ’é™¤
     static constexpr int   DEFAULT_VOLUME = 255;
     static constexpr int BASE_FREQUENCY = 44100;
 
     static constexpr float NORMAL_PITCH = 1.0f;
-    static constexpr float SLOW_PITCH = 0.7f; // ŠÔŒ¸‘¬‚Ì‰¹’ö
+    static constexpr float SLOW_PITCH = 0.7f; // æ™‚é–“æ¸›é€Ÿæ™‚ã®éŸ³ç¨‹
    
 
     SoundManager();
@@ -23,19 +23,19 @@ public:
 
     bool Init();
 
-    // BGM‚ÌÄ¶iƒtƒF[ƒhƒCƒ“•t‚«j
+    // BGMã®å†ç”Ÿï¼ˆãƒ•ã‚§ãƒ¼ãƒ‰ã‚¤ãƒ³ä»˜ãï¼‰
     void PlayBgm(int handle);
 
-    // BGM‚Ì’â~
+    // BGMã®åœæ­¢
     void StopBgm();
 
-    // ŠÔŒ¸‘¬‚Ìƒsƒbƒ`i‰¹’öj•ÏX
-    // pitch: 1.0f = ’Êí, 0.5f = 1ƒIƒNƒ^[ƒu‰ºiƒXƒ[j
+    // æ™‚é–“æ¸›é€Ÿæ™‚ã®ãƒ”ãƒƒãƒï¼ˆéŸ³ç¨‹ï¼‰å¤‰æ›´
+    // pitch: 1.0f = é€šå¸¸, 0.5f = 1ã‚ªã‚¯ã‚¿ãƒ¼ãƒ–ä¸‹ï¼ˆã‚¹ãƒ­ãƒ¼ï¼‰
     void SetBgmPitch(float pitch);
 
 private:
 
     int currentBgmHandle_;
-    int currentFreq_; // Œ»İİ’è‚³‚ê‚Ä‚¢‚éü”g”‚ğ‹L‰¯‚·‚é
+    int currentFreq_; // ç¾åœ¨è¨­å®šã•ã‚Œã¦ã„ã‚‹å‘¨æ³¢æ•°ã‚’è¨˜æ†¶ã™ã‚‹
 
 };

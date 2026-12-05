@@ -1,67 +1,67 @@
-#include "DxLib.h"
+ï»¿#include "DxLib.h"
 #include "Config.h"
 #include "Game.h"
 #include "Buttons.h"
 #include "Screens.h"
 #include "UI.h"
-#include "Input.h"      // ƒpƒbƒh“ü—Í
+#include "Input.h"      // ãƒ‘ãƒƒãƒ‰å…¥åŠ›
 
 // =========================================================================
-// y’è”’è‹`zƒ}ƒWƒbƒNƒiƒ“ƒo[‚Ì”rœ (No.17)
+// ã€å®šæ•°å®šç¾©ã€‘ãƒã‚¸ãƒƒã‚¯ãƒŠãƒ³ãƒãƒ¼ã®æ’é™¤ (No.17)
 // =========================================================================
 namespace {
-    constexpr int GRAPH_COLOR_BIT_DEPTH = 32; // ƒOƒ‰ƒtƒBƒbƒN‚Ìƒrƒbƒg[“x
-    constexpr int DX_SUCCESS = 0;             // DxLib_Init ¬Œ÷‚Ì–ß‚è’l
-    constexpr int DX_ERROR = -1;            // DxLib_Init ¸”s‚Ì–ß‚è’l
+    constexpr int GRAPH_COLOR_BIT_DEPTH = 32; // ã‚°ãƒ©ãƒ•ã‚£ãƒƒã‚¯ã®ãƒ“ãƒƒãƒˆæ·±åº¦
+    constexpr int DX_SUCCESS = 0;             // DxLib_Init æˆåŠŸæ™‚ã®æˆ»ã‚Šå€¤
+    constexpr int DX_ERROR = -1;            // DxLib_Init å¤±æ•—æ™‚ã®æˆ»ã‚Šå€¤
 }
 
 // =========================================================================
-// ƒGƒ“ƒgƒŠ[ƒ|ƒCƒ“ƒg
+// ã‚¨ãƒ³ãƒˆãƒªãƒ¼ãƒã‚¤ãƒ³ãƒˆ
 // =========================================================================
 int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
 {
-    // ƒEƒBƒ“ƒhƒEƒ‚[ƒh‚Éİ’è
+    // ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ãƒ¢ãƒ¼ãƒ‰ã«è¨­å®š
     ChangeWindowMode(TRUE);
 
-    // ‰æ–ÊƒTƒCƒY‚ÆƒJƒ‰[ƒ‚[ƒh‚ğİ’è
+    // ç”»é¢ã‚µã‚¤ã‚ºã¨ã‚«ãƒ©ãƒ¼ãƒ¢ãƒ¼ãƒ‰ã‚’è¨­å®š
     SetGraphMode(static_cast<int>(Config::SCREEN_W), static_cast<int>(Config::SCREEN_H),
         GRAPH_COLOR_BIT_DEPTH);
 
-    // DxLib ‚Ì‰Šú‰»
+    // DxLib ã®åˆæœŸåŒ–
     if (DxLib_Init() == DX_ERROR)
     {
         return DX_ERROR;
     }
 
-    // — ‰æ–Ê‚Ö‚Ì•`‰æİ’è
+    // è£ç”»é¢ã¸ã®æç”»è¨­å®š
     SetDrawScreen(DX_SCREEN_BACK);
 
-    // ”wŒi‰æ‘œ‚Ì“Ç‚İ‚İ
+    // èƒŒæ™¯ç”»åƒã®èª­ã¿è¾¼ã¿
     if (!Game::background.Init("Data/Background/bg.png"))
     {
-        MessageBox(NULL, "bg.png ‚Ì“Ç‚İ‚İ‚É¸”s‚µ‚Ü‚µ‚½", "Error", MB_OK);
+        MessageBox(NULL, "bg.png ã®èª­ã¿è¾¼ã¿ã«å¤±æ•—ã—ã¾ã—ãŸ", "Error", MB_OK);
         DxLib_End();
         return DX_ERROR;
     }
 
     Game::Init();
 
-    // UI ƒ{ƒ^ƒ“‚Ì‰Šú‰»
+    // UI ãƒœã‚¿ãƒ³ã®åˆæœŸåŒ–
     Buttons::Init();
 
     // =====================================================================
-    // ƒƒCƒ“ƒ‹[ƒv
+    // ãƒ¡ã‚¤ãƒ³ãƒ«ãƒ¼ãƒ—
     // =====================================================================
     while (ProcessMessage() == 0 && !Game::quitGame)
     {
-        // ‰æ–Ê‚ÌƒNƒŠƒA
+        // ç”»é¢ã®ã‚¯ãƒªã‚¢
         ClearDrawScreen();
 
-        // ƒ}ƒEƒX“ü—ÍEƒpƒbƒh“ü—Í‚ÌXV
+        // ãƒã‚¦ã‚¹å…¥åŠ›ãƒ»ãƒ‘ãƒƒãƒ‰å…¥åŠ›ã®æ›´æ–°
         UI::UpdateMouse();
         Input::Update();
 
-        // Œ»İ‚ÌƒQ[ƒ€ó‘Ô‚É‰‚¶‚Ä Update ‚Æ Draw ‚ğŒÄ‚Ñ•ª‚¯‚é
+        // ç¾åœ¨ã®ã‚²ãƒ¼ãƒ çŠ¶æ…‹ã«å¿œã˜ã¦ Update ã¨ Draw ã‚’å‘¼ã³åˆ†ã‘ã‚‹
         switch (Game::gameState)
         {
         case STATE_TITLE:
@@ -90,11 +90,11 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
             break;
         }
 
-        // — ‰æ–Ê‚ğ•\‰æ–Ê‚É”½‰f
+        // è£ç”»é¢ã‚’è¡¨ç”»é¢ã«åæ˜ 
         ScreenFlip();
     }
 
-    // DxLib ‚ÌI—¹ˆ—
+    // DxLib ã®çµ‚äº†å‡¦ç†
     DxLib_End();
     return 0;
 }

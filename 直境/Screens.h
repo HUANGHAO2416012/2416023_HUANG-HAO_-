@@ -1,135 +1,135 @@
-#pragma once
+ï»¿#pragma once
 #include "DxLib.h"
-#include "Config.h"     // š’Ç‰ÁFConfig:: ‚Ì’è”‚ğQÆ‚·‚é‚½‚ß
+#include "Config.h"     // â˜…è¿½åŠ ï¼šConfig:: ã®å®šæ•°ã‚’å‚ç…§ã™ã‚‹ãŸã‚
 #include "Buttons.h"
 
 // ============================================================
-// Screens ƒNƒ‰ƒX
-// Še‰æ–Ê‚Ì Update / Draw ‚ğŠÇ—‚·‚éi‘S staticjB
+// Screens ã‚¯ãƒ©ã‚¹
+// å„ç”»é¢ã® Update / Draw ã‚’ç®¡ç†ã™ã‚‹ï¼ˆå…¨ staticï¼‰ã€‚
 //
-// Emain.cpp ‚©‚ç‚Í Screens::UpdateXxx() ‚ÌŒ`‚ÅŒÄ‚Ño‚·
-// E‰æ–Ê“à‚ÌƒtƒH[ƒJƒXó‘Ô‚ğ private static ‚Å•Û‚·‚é
-// E•`‰æEƒŒƒCƒAƒEƒg—p‚Ì’è”‚ğƒNƒ‰ƒX“à‚ÉW–ñ‚·‚é
+// ãƒ»main.cpp ã‹ã‚‰ã¯ Screens::UpdateXxx() ã®å½¢ã§å‘¼ã³å‡ºã™
+// ãƒ»ç”»é¢å†…ã®ãƒ•ã‚©ãƒ¼ã‚«ã‚¹çŠ¶æ…‹ã‚’ private static ã§ä¿æŒã™ã‚‹
+// ãƒ»æç”»ãƒ»ãƒ¬ã‚¤ã‚¢ã‚¦ãƒˆç”¨ã®å®šæ•°ã‚’ã‚¯ãƒ©ã‚¹å†…ã«é›†ç´„ã™ã‚‹
 // ============================================================
 class Screens
 {
 public:
 
-    // ---- ’è”Fƒ^ƒCƒ}[ ----
-    static constexpr float FRAME_TIME = 1.0f / 60.0f; // 1 ƒtƒŒ[ƒ€‚ ‚½‚è‚ÌŒo‰ß•b”
+    // ---- å®šæ•°ï¼šã‚¿ã‚¤ãƒãƒ¼ ----
+    static constexpr float FRAME_TIME = 1.0f / 60.0f; // 1 ãƒ•ãƒ¬ãƒ¼ãƒ ã‚ãŸã‚Šã®çµŒéç§’æ•°
 
-    // ---- ’è”F•¶š—ñƒoƒbƒtƒ@ƒTƒCƒY ----
-    static constexpr int MAX_STRING_BUFFER = 128; // ’·‚ß‚Ì•¶š—ñ—p
-    static constexpr int MAX_SHORT_BUFFER = 32;   // ’Z‚¢•¶š—ñ—p
+    // ---- å®šæ•°ï¼šæ–‡å­—åˆ—ãƒãƒƒãƒ•ã‚¡ã‚µã‚¤ã‚º ----
+    static constexpr int MAX_STRING_BUFFER = 128; // é•·ã‚ã®æ–‡å­—åˆ—ç”¨
+    static constexpr int MAX_SHORT_BUFFER = 32;   // çŸ­ã„æ–‡å­—åˆ—ç”¨
 
-    // ---- ’è”FƒƒCƒ“ƒƒjƒ…[ ----
-    static constexpr float MENU_CIRCLE_X = 0.5f;   // ‘•ü‰~‚ÌX”ä—¦
-    static constexpr float MENU_CIRCLE_Y = 380.0f; // ‘•ü‰~‚ÌY
-    static constexpr float MENU_CIRCLE_RADIUS = 280.0f; // ‘•ü‰~‚Ì”¼Œa
-    static constexpr int   MENU_CIRCLE_DIV = 64;     // ‘•ü‰~‚Ì•ªŠ„”
-    static constexpr int   MENU_TITLE_Y = 180;    // ƒ^ƒCƒgƒ‹‚ÌY
-    static constexpr int   MENU_TITLE_SIZE = 72;     // ƒ^ƒCƒgƒ‹‚ÌƒtƒHƒ“ƒgƒTƒCƒY
-    static constexpr int   MENU_VER_X = 20;     // ƒo[ƒWƒ‡ƒ“•\‹L‚ÌX
-    static constexpr int   MENU_VER_Y_OFFSET = 30;     // ƒo[ƒWƒ‡ƒ“•\‹L‚ÌYi‰º‚©‚ç‚ÌƒIƒtƒZƒbƒgj
+    // ---- å®šæ•°ï¼šãƒ¡ã‚¤ãƒ³ãƒ¡ãƒ‹ãƒ¥ãƒ¼ ----
+    static constexpr float MENU_CIRCLE_X = 0.5f;   // è£…é£¾å††ã®Xæ¯”ç‡
+    static constexpr float MENU_CIRCLE_Y = 380.0f; // è£…é£¾å††ã®Y
+    static constexpr float MENU_CIRCLE_RADIUS = 280.0f; // è£…é£¾å††ã®åŠå¾„
+    static constexpr int   MENU_CIRCLE_DIV = 64;     // è£…é£¾å††ã®åˆ†å‰²æ•°
+    static constexpr int   MENU_TITLE_Y = 180;    // ã‚¿ã‚¤ãƒˆãƒ«ã®Y
+    static constexpr int   MENU_TITLE_SIZE = 72;     // ã‚¿ã‚¤ãƒˆãƒ«ã®ãƒ•ã‚©ãƒ³ãƒˆã‚µã‚¤ã‚º
+    static constexpr int   MENU_VER_X = 20;     // ãƒãƒ¼ã‚¸ãƒ§ãƒ³è¡¨è¨˜ã®X
+    static constexpr int   MENU_VER_Y_OFFSET = 30;     // ãƒãƒ¼ã‚¸ãƒ§ãƒ³è¡¨è¨˜ã®Yï¼ˆä¸‹ã‹ã‚‰ã®ã‚ªãƒ•ã‚»ãƒƒãƒˆï¼‰
 
-    // ---- ’è”FI—¹Šm”Fƒ|ƒbƒvƒAƒbƒv ----
-    static constexpr int DIALOG_PANEL_WIDTH = 250; // ƒpƒlƒ‹•i’†S‚©‚ç‚Ì”¼•j
-    static constexpr int DIALOG_PANEL_Y1 = 300; // ƒpƒlƒ‹ã’[Y
-    static constexpr int DIALOG_PANEL_Y2 = 500; // ƒpƒlƒ‹‰º’[Y
-    static constexpr int DIALOG_TEXT_Y_OFF = 40;  // ƒpƒlƒ‹ã’[‚©‚ç•¶š‚Ü‚Å‚ÌY
-    static constexpr int DIALOG_TEXT_SIZE = 32;  // ƒ_ƒCƒAƒƒO•¶šƒTƒCƒY
+    // ---- å®šæ•°ï¼šçµ‚äº†ç¢ºèªãƒãƒƒãƒ—ã‚¢ãƒƒãƒ— ----
+    static constexpr int DIALOG_PANEL_WIDTH = 250; // ãƒ‘ãƒãƒ«å¹…ï¼ˆä¸­å¿ƒã‹ã‚‰ã®åŠå¹…ï¼‰
+    static constexpr int DIALOG_PANEL_Y1 = 300; // ãƒ‘ãƒãƒ«ä¸Šç«¯Y
+    static constexpr int DIALOG_PANEL_Y2 = 500; // ãƒ‘ãƒãƒ«ä¸‹ç«¯Y
+    static constexpr int DIALOG_TEXT_Y_OFF = 40;  // ãƒ‘ãƒãƒ«ä¸Šç«¯ã‹ã‚‰æ–‡å­—ã¾ã§ã®Y
+    static constexpr int DIALOG_TEXT_SIZE = 32;  // ãƒ€ã‚¤ã‚¢ãƒ­ã‚°æ–‡å­—ã‚µã‚¤ã‚º
 
-    // ---- ’è”FƒŒƒxƒ‹‘I‘ğ ----
-    static constexpr int LEVEL_TOP_BAR_H = 100; // ƒ^ƒCƒgƒ‹ƒo[‚Ì‚‚³
-    static constexpr int LEVEL_BACK_ARROW_X = 70;  // –ß‚é–îˆó‚Ì’†SX
-    static constexpr int LEVEL_BACK_ARROW_Y = 50;  // –ß‚é–îˆó‚Ì’†SY
-    static constexpr int LEVEL_BACK_ARROW_R = 30;  // –ß‚é–îˆó‚Ì”¼Œa
-    static constexpr int LEVEL_TITLE_Y = 25;  // ƒ^ƒCƒgƒ‹•¶š‚ÌY
-    static constexpr int LEVEL_TITLE_SIZE = 44;  // ƒ^ƒCƒgƒ‹‚ÌƒtƒHƒ“ƒgƒTƒCƒY
-    static constexpr int LEVEL_TEXT_Y_OFF = 25;  // ƒŒƒxƒ‹”Ô†‚ÌYiƒZƒ‹ã’[‚©‚çj
-    static constexpr int LEVEL_TEXT_SIZE = 52;  // ƒŒƒxƒ‹”Ô†‚ÌƒtƒHƒ“ƒgƒTƒCƒY
-    static constexpr int LEVEL_STAR_Y_OFF = 35;  // ¯‚ÌYiƒZƒ‹‰º’[‚©‚çj
-    static constexpr int LEVEL_STAR_SPACING = 45;  // ¯‚ÌŠÔŠu
-    static constexpr int LEVEL_STAR_CENTER = 45;  // ¯‚Ì’†Si’†‰›‚©‚ç‚ÌƒIƒtƒZƒbƒgj
-    static constexpr int LEVEL_STAR_RADIUS = 15;  // ¯‚ÌŠOŒa
-    static constexpr int LEVEL_STAR_SPIKES = 7;   // ¯‚Ì“àŒa
-    static constexpr int LEVEL_LOCK_Y_OFF = 35;  // Œ®ƒAƒCƒRƒ“‚ÌYiƒZƒ‹‰º’[‚©‚çj
-    static constexpr int LEVEL_LOCK_RADIUS = 34;  // Œ®ƒAƒCƒRƒ“‚ÌƒTƒCƒY
-    static constexpr int LEVEL_GRID_COLS = 3;   // ƒOƒŠƒbƒh‚Ì—ñ”iƒpƒbƒhƒiƒrƒQ[ƒVƒ‡ƒ“—pj
+    // ---- å®šæ•°ï¼šãƒ¬ãƒ™ãƒ«é¸æŠ ----
+    static constexpr int LEVEL_TOP_BAR_H = 100; // ã‚¿ã‚¤ãƒˆãƒ«ãƒãƒ¼ã®é«˜ã•
+    static constexpr int LEVEL_BACK_ARROW_X = 70;  // æˆ»ã‚‹çŸ¢å°ã®ä¸­å¿ƒX
+    static constexpr int LEVEL_BACK_ARROW_Y = 50;  // æˆ»ã‚‹çŸ¢å°ã®ä¸­å¿ƒY
+    static constexpr int LEVEL_BACK_ARROW_R = 30;  // æˆ»ã‚‹çŸ¢å°ã®åŠå¾„
+    static constexpr int LEVEL_TITLE_Y = 25;  // ã‚¿ã‚¤ãƒˆãƒ«æ–‡å­—ã®Y
+    static constexpr int LEVEL_TITLE_SIZE = 44;  // ã‚¿ã‚¤ãƒˆãƒ«ã®ãƒ•ã‚©ãƒ³ãƒˆã‚µã‚¤ã‚º
+    static constexpr int LEVEL_TEXT_Y_OFF = 25;  // ãƒ¬ãƒ™ãƒ«ç•ªå·ã®Yï¼ˆã‚»ãƒ«ä¸Šç«¯ã‹ã‚‰ï¼‰
+    static constexpr int LEVEL_TEXT_SIZE = 52;  // ãƒ¬ãƒ™ãƒ«ç•ªå·ã®ãƒ•ã‚©ãƒ³ãƒˆã‚µã‚¤ã‚º
+    static constexpr int LEVEL_STAR_Y_OFF = 35;  // æ˜Ÿã®Yï¼ˆã‚»ãƒ«ä¸‹ç«¯ã‹ã‚‰ï¼‰
+    static constexpr int LEVEL_STAR_SPACING = 45;  // æ˜Ÿã®é–“éš”
+    static constexpr int LEVEL_STAR_CENTER = 45;  // æ˜Ÿã®ä¸­å¿ƒï¼ˆä¸­å¤®ã‹ã‚‰ã®ã‚ªãƒ•ã‚»ãƒƒãƒˆï¼‰
+    static constexpr int LEVEL_STAR_RADIUS = 15;  // æ˜Ÿã®å¤–å¾„
+    static constexpr int LEVEL_STAR_SPIKES = 7;   // æ˜Ÿã®å†…å¾„
+    static constexpr int LEVEL_LOCK_Y_OFF = 35;  // éµã‚¢ã‚¤ã‚³ãƒ³ã®Yï¼ˆã‚»ãƒ«ä¸‹ç«¯ã‹ã‚‰ï¼‰
+    static constexpr int LEVEL_LOCK_RADIUS = 34;  // éµã‚¢ã‚¤ã‚³ãƒ³ã®ã‚µã‚¤ã‚º
+    static constexpr int LEVEL_GRID_COLS = 3;   // ã‚°ãƒªãƒƒãƒ‰ã®åˆ—æ•°ï¼ˆãƒ‘ãƒƒãƒ‰ãƒŠãƒ“ã‚²ãƒ¼ã‚·ãƒ§ãƒ³ç”¨ï¼‰
 
-    // ---- ’è”FƒQ[ƒ€’† ----
-    static constexpr int GAME_LEVEL_TEXT_X = 20; // ƒŒƒxƒ‹•\‹L‚ÌX
-    static constexpr int GAME_LEVEL_TEXT_Y = 20; // ƒŒƒxƒ‹•\‹L‚ÌY
+    // ---- å®šæ•°ï¼šã‚²ãƒ¼ãƒ ä¸­ ----
+    static constexpr int GAME_LEVEL_TEXT_X = 20; // ãƒ¬ãƒ™ãƒ«è¡¨è¨˜ã®X
+    static constexpr int GAME_LEVEL_TEXT_Y = 20; // ãƒ¬ãƒ™ãƒ«è¡¨è¨˜ã®Y
 
-    // ---- ’è”FƒJƒEƒ“ƒgƒ_ƒEƒ“”š ----
-    static constexpr int COUNTDOWN_Y = 240; // ”š‚ÌYÀ•W
-    static constexpr int COUNTDOWN_SIZE = 180; // ”š‚ÌƒtƒHƒ“ƒgƒTƒCƒY
+    // ---- å®šæ•°ï¼šã‚«ã‚¦ãƒ³ãƒˆãƒ€ã‚¦ãƒ³æ•°å­— ----
+    static constexpr int COUNTDOWN_Y = 240; // æ•°å­—ã®Yåº§æ¨™
+    static constexpr int COUNTDOWN_SIZE = 180; // æ•°å­—ã®ãƒ•ã‚©ãƒ³ãƒˆã‚µã‚¤ã‚º
 
-    // ---- ’è”FƒNƒŠƒA‰æ–Ê ----
-    static constexpr int CLEAR_TITLE_Y = 90;  // ƒ^ƒCƒgƒ‹‚ÌY
-    static constexpr int CLEAR_TITLE_SIZE = 72;  // ƒ^ƒCƒgƒ‹‚ÌƒtƒHƒ“ƒgƒTƒCƒY
-    static constexpr int CLEAR_STAR_Y = 250; // ¯‚ÌY
-    static constexpr int CLEAR_STAR_CENTER = 130; // ¯‚Ì’†Si’†‰›‚©‚ç‚ÌƒIƒtƒZƒbƒgj
-    static constexpr int CLEAR_STAR_SPACING = 130; // ¯‚ÌŠÔŠu
-    static constexpr int CLEAR_STAR_RADIUS = 48;  // ¯‚ÌŠOŒa
-    static constexpr int CLEAR_STAR_SPIKES = 22;  // ¯‚Ì“àŒa
-    static constexpr int CLEAR_DATA_Y = 400; // ƒf[ƒ^•\¦‚ÌY
-    static constexpr int CLEAR_DATA_SIZE = 28;  // ƒf[ƒ^•\¦‚ÌƒtƒHƒ“ƒgƒTƒCƒY
+    // ---- å®šæ•°ï¼šã‚¯ãƒªã‚¢ç”»é¢ ----
+    static constexpr int CLEAR_TITLE_Y = 90;  // ã‚¿ã‚¤ãƒˆãƒ«ã®Y
+    static constexpr int CLEAR_TITLE_SIZE = 72;  // ã‚¿ã‚¤ãƒˆãƒ«ã®ãƒ•ã‚©ãƒ³ãƒˆã‚µã‚¤ã‚º
+    static constexpr int CLEAR_STAR_Y = 250; // æ˜Ÿã®Y
+    static constexpr int CLEAR_STAR_CENTER = 130; // æ˜Ÿã®ä¸­å¿ƒï¼ˆä¸­å¤®ã‹ã‚‰ã®ã‚ªãƒ•ã‚»ãƒƒãƒˆï¼‰
+    static constexpr int CLEAR_STAR_SPACING = 130; // æ˜Ÿã®é–“éš”
+    static constexpr int CLEAR_STAR_RADIUS = 48;  // æ˜Ÿã®å¤–å¾„
+    static constexpr int CLEAR_STAR_SPIKES = 22;  // æ˜Ÿã®å†…å¾„
+    static constexpr int CLEAR_DATA_Y = 400; // ãƒ‡ãƒ¼ã‚¿è¡¨ç¤ºã®Y
+    static constexpr int CLEAR_DATA_SIZE = 28;  // ãƒ‡ãƒ¼ã‚¿è¡¨ç¤ºã®ãƒ•ã‚©ãƒ³ãƒˆã‚µã‚¤ã‚º
 
-    // ---- ’è”F‰æ–Ê‰¡ˆÊ’u‚Ì”ä—¦ ----
-    static constexpr float POS_RATIO_LEFT = 0.28f; // ¶Šñ‚¹
-    static constexpr float POS_RATIO_CENTER = 0.5f;  // ’†‰›
-    static constexpr float POS_RATIO_RIGHT = 0.72f; // ‰EŠñ‚¹
-    static constexpr float POS_RATIO_MID_LEFT = 0.4f;  // ‚â‚â¶
-    static constexpr float POS_RATIO_MID_RIGHT = 0.6f;  // ‚â‚â‰E
+    // ---- å®šæ•°ï¼šç”»é¢æ¨ªä½ç½®ã®æ¯”ç‡ ----
+    static constexpr float POS_RATIO_LEFT = 0.28f; // å·¦å¯„ã›
+    static constexpr float POS_RATIO_CENTER = 0.5f;  // ä¸­å¤®
+    static constexpr float POS_RATIO_RIGHT = 0.72f; // å³å¯„ã›
+    static constexpr float POS_RATIO_MID_LEFT = 0.4f;  // ã‚„ã‚„å·¦
+    static constexpr float POS_RATIO_MID_RIGHT = 0.6f;  // ã‚„ã‚„å³
 
-    // ---- ’è”FƒQ[ƒ€ƒI[ƒo[‰æ–Ê ----
-    static constexpr int   OVER_TITLE_Y = 90;    // ƒ^ƒCƒgƒ‹‚ÌY
-    static constexpr int   OVER_TITLE_SIZE = 72;    // ƒ^ƒCƒgƒ‹‚ÌƒtƒHƒ“ƒgƒTƒCƒY
-    static constexpr int   OVER_SUBTITLE_Y = 220;   // ƒTƒuƒ^ƒCƒgƒ‹‚ÌY
-    static constexpr int   OVER_SUBTITLE_SIZE = 28;    // ƒTƒuƒ^ƒCƒgƒ‹‚ÌƒtƒHƒ“ƒgƒTƒCƒY
-    static constexpr float OVER_ICON_X_RATIO = 0.5f;  // ŒxƒAƒCƒRƒ“‚ÌX”ä—¦
-    static constexpr int   OVER_ICON_Y = 300;   // ŒxƒAƒCƒRƒ“‚ÌY
-    static constexpr int   OVER_ICON_LINE_W = 3;     // ŒxƒAƒCƒRƒ“‚Ìü•
-    static constexpr int   OVER_ICON_CIRCLE_X = 30;    // ŒxƒAƒCƒRƒ“‚Ì‰~X
-    static constexpr int   OVER_ICON_CIRCLE_R1 = 10;    // ŒxƒAƒCƒRƒ“‚Ì“à‘¤”¼Œa
-    static constexpr int   OVER_ICON_CIRCLE_R2 = 20;    // ŒxƒAƒCƒRƒ“‚ÌŠO‘¤”¼Œa
+    // ---- å®šæ•°ï¼šã‚²ãƒ¼ãƒ ã‚ªãƒ¼ãƒãƒ¼ç”»é¢ ----
+    static constexpr int   OVER_TITLE_Y = 90;    // ã‚¿ã‚¤ãƒˆãƒ«ã®Y
+    static constexpr int   OVER_TITLE_SIZE = 72;    // ã‚¿ã‚¤ãƒˆãƒ«ã®ãƒ•ã‚©ãƒ³ãƒˆã‚µã‚¤ã‚º
+    static constexpr int   OVER_SUBTITLE_Y = 220;   // ã‚µãƒ–ã‚¿ã‚¤ãƒˆãƒ«ã®Y
+    static constexpr int   OVER_SUBTITLE_SIZE = 28;    // ã‚µãƒ–ã‚¿ã‚¤ãƒˆãƒ«ã®ãƒ•ã‚©ãƒ³ãƒˆã‚µã‚¤ã‚º
+    static constexpr float OVER_ICON_X_RATIO = 0.5f;  // è­¦å‘Šã‚¢ã‚¤ã‚³ãƒ³ã®Xæ¯”ç‡
+    static constexpr int   OVER_ICON_Y = 300;   // è­¦å‘Šã‚¢ã‚¤ã‚³ãƒ³ã®Y
+    static constexpr int   OVER_ICON_LINE_W = 3;     // è­¦å‘Šã‚¢ã‚¤ã‚³ãƒ³ã®ç·šå¹…
+    static constexpr int   OVER_ICON_CIRCLE_X = 30;    // è­¦å‘Šã‚¢ã‚¤ã‚³ãƒ³ã®å††X
+    static constexpr int   OVER_ICON_CIRCLE_R1 = 10;    // è­¦å‘Šã‚¢ã‚¤ã‚³ãƒ³ã®å†…å´åŠå¾„
+    static constexpr int   OVER_ICON_CIRCLE_R2 = 20;    // è­¦å‘Šã‚¢ã‚¤ã‚³ãƒ³ã®å¤–å´åŠå¾„
 
-    // Æ€‚Ì‰ñ“]‘¬“x
+    // ç…§æº–ã®å›è»¢é€Ÿåº¦
     static constexpr float AIM_SPEED = 0.8f;
 
-    // ---- ƒƒCƒ“ƒƒjƒ…[iƒ^ƒCƒgƒ‹j----
+    // ---- ãƒ¡ã‚¤ãƒ³ãƒ¡ãƒ‹ãƒ¥ãƒ¼ï¼ˆã‚¿ã‚¤ãƒˆãƒ«ï¼‰----
     static void UpdateMainMenu(void);
     static void DrawMainMenu(void);
 
-    // ---- ƒŒƒxƒ‹‘I‘ğ ----
+    // ---- ãƒ¬ãƒ™ãƒ«é¸æŠ ----
     static void UpdateLevelSelect(void);
     static void DrawLevelSelect(void);
 
-    // ---- ƒQ[ƒ€’† ----
+    // ---- ã‚²ãƒ¼ãƒ ä¸­ ----
     static void UpdatePlaying(void);
-    static void DrawGameWorld(void);  // ƒ|[ƒYEƒNƒŠƒAE¸”s‚Ì”wŒi‚Æ‚µ‚Ä‚àg—p
+    static void DrawGameWorld(void);  // ãƒãƒ¼ã‚ºãƒ»ã‚¯ãƒªã‚¢ãƒ»å¤±æ•—ã®èƒŒæ™¯ã¨ã—ã¦ã‚‚ä½¿ç”¨
 
-    // ---- ƒ|[ƒYiˆê’â~j----
+    // ---- ãƒãƒ¼ã‚ºï¼ˆä¸€æ™‚åœæ­¢ï¼‰----
     static void UpdatePause(void);
     static void DrawPause(void);
 
-    // ---- ƒXƒe[ƒWƒNƒŠƒA ----
+    // ---- ã‚¹ãƒ†ãƒ¼ã‚¸ã‚¯ãƒªã‚¢ ----
     static void UpdateClear(void);
     static void DrawClear(void);
 
-    // ---- ƒQ[ƒ€ƒI[ƒo[ ----
+    // ---- ã‚²ãƒ¼ãƒ ã‚ªãƒ¼ãƒãƒ¼ ----
     static void UpdateOver(void);
     static void DrawOver(void);
 
 private:
 
-    // ---- ƒ|ƒbƒvƒAƒbƒv‚ÌŠJ•Âó‘Ô ----
+    // ---- ãƒãƒƒãƒ—ã‚¢ãƒƒãƒ—ã®é–‹é–‰çŠ¶æ…‹ ----
     static bool s_exitConfirmOpen;
 
-    // ---- Še‰æ–Ê‚ÌƒtƒH[ƒJƒXˆÊ’u ----
-    static int s_levelSelectFocus; // ƒŒƒxƒ‹‘I‘ği0`Config::LEVEL_COUNT-1j
-    static int s_pauseFocus;       // ƒ|[ƒYi0=ÄŠJ, 1=‚â‚è’¼‚µ, 2=ƒ^ƒCƒgƒ‹j
-    static int s_clearFocus;       // ƒNƒŠƒAi0=‚à‚¤ˆê“x, 1=Ÿ‚ÌƒXƒe[ƒWj
-    static int s_overFocus;        // ƒQ[ƒ€ƒI[ƒo[i0=ƒŠƒgƒ‰ƒC, 1=ƒ^ƒCƒgƒ‹j
+    // ---- å„ç”»é¢ã®ãƒ•ã‚©ãƒ¼ã‚«ã‚¹ä½ç½® ----
+    static int s_levelSelectFocus; // ãƒ¬ãƒ™ãƒ«é¸æŠï¼ˆ0ï½Config::LEVEL_COUNT-1ï¼‰
+    static int s_pauseFocus;       // ãƒãƒ¼ã‚ºï¼ˆ0=å†é–‹, 1=ã‚„ã‚Šç›´ã—, 2=ã‚¿ã‚¤ãƒˆãƒ«ï¼‰
+    static int s_clearFocus;       // ã‚¯ãƒªã‚¢ï¼ˆ0=ã‚‚ã†ä¸€åº¦, 1=æ¬¡ã®ã‚¹ãƒ†ãƒ¼ã‚¸ï¼‰
+    static int s_overFocus;        // ã‚²ãƒ¼ãƒ ã‚ªãƒ¼ãƒãƒ¼ï¼ˆ0=ãƒªãƒˆãƒ©ã‚¤, 1=ã‚¿ã‚¤ãƒˆãƒ«ï¼‰
 };

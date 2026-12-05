@@ -1,51 +1,51 @@
-#include "Buttons.h"
+ï»¿#include "Buttons.h"
 #include "Config.h"
 #include <cstdio>
 
-#pragma region Ã“Iƒƒ“ƒo•Ï”‚ÌÀ‘Ì’è‹`
+#pragma region é™çš„ãƒ¡ãƒ³ãƒå¤‰æ•°ã®å®Ÿä½“å®šç¾©
 
-// ---- ƒƒCƒ“ƒƒjƒ…[ ----
+// ---- ãƒ¡ã‚¤ãƒ³ãƒ¡ãƒ‹ãƒ¥ãƒ¼ ----
 Button Buttons::btnStart;
 Button Buttons::btnLevelSelect;
 Button Buttons::btnSettings;
 
-// ---- ƒŒƒxƒ‹‘I‘ğ ----
+// ---- ãƒ¬ãƒ™ãƒ«é¸æŠ ----
 Button Buttons::btnBack;
 Button Buttons::btnLevels[Config::LEVEL_COUNT];
 
-// ---- ƒQ[ƒ€’† ----
+// ---- ã‚²ãƒ¼ãƒ ä¸­ ----
 Button Buttons::btnPauseTop;
 
-// ---- ƒ|[ƒYƒƒjƒ…[ ----
+// ---- ãƒãƒ¼ã‚ºãƒ¡ãƒ‹ãƒ¥ãƒ¼ ----
 Button Buttons::btnResume;
 Button Buttons::btnRestart;
 Button Buttons::btnMenuPause;
 
-// ---- ƒNƒŠƒA‰æ–Ê ----
+// ---- ã‚¯ãƒªã‚¢ç”»é¢ ----
 Button Buttons::btnNext;
 Button Buttons::btnClearRetry;
 Button Buttons::btnClearMenu;
 
-// ---- ƒQ[ƒ€ƒI[ƒo[ ----
+// ---- ã‚²ãƒ¼ãƒ ã‚ªãƒ¼ãƒãƒ¼ ----
 Button Buttons::btnOverRetry;
 Button Buttons::btnOverMenu;
 
-// ---- I—¹Šm”Fƒ_ƒCƒAƒƒO ----
+// ---- çµ‚äº†ç¢ºèªãƒ€ã‚¤ã‚¢ãƒ­ã‚° ----
 Button Buttons::btnExitConfirm;
 Button Buttons::btnExitCancel;
 
-// ---- ƒŒƒxƒ‹ƒ‰ƒxƒ‹•¶š—ñ ----
+// ---- ãƒ¬ãƒ™ãƒ«ãƒ©ãƒ™ãƒ«æ–‡å­—åˆ— ----
 char Buttons::s_levelLabels[Config::LEVEL_COUNT][16];
 
 #pragma endregion
 
 // ============================================================
-// ƒŒƒxƒ‹ƒ{ƒ^ƒ“‚Ìƒ‰ƒxƒ‹•¶š—ñ‚ğæ“¾
-// ”ÍˆÍŠOƒAƒNƒZƒX‚ğ–h‚®‚½‚ßA”ÍˆÍƒ`ƒFƒbƒN‚ğs‚¤B
+// ãƒ¬ãƒ™ãƒ«ãƒœã‚¿ãƒ³ã®ãƒ©ãƒ™ãƒ«æ–‡å­—åˆ—ã‚’å–å¾—
+// ç¯„å›²å¤–ã‚¢ã‚¯ã‚»ã‚¹ã‚’é˜²ããŸã‚ã€ç¯„å›²ãƒã‚§ãƒƒã‚¯ã‚’è¡Œã†ã€‚
 // ============================================================
 const char* Buttons::GetLevelLabel(int index)
 {
-    // ”ÍˆÍŠO‚È‚ç‹ó•¶š
+    // ç¯„å›²å¤–ãªã‚‰ç©ºæ–‡å­—
     if (index < 0 || index >= Config::LEVEL_COUNT)
     {
         return "";
@@ -54,41 +54,41 @@ const char* Buttons::GetLevelLabel(int index)
 }
 
 // ============================================================
-// ƒ{ƒ^ƒ“‚Ì‰Šú‰»
-// ‘Sƒ{ƒ^ƒ“‚ğ¶¬‚µA”z’uEƒXƒ^ƒCƒ‹‚ğİ’è‚·‚éB
+// ãƒœã‚¿ãƒ³ã®åˆæœŸåŒ–
+// å…¨ãƒœã‚¿ãƒ³ã‚’ç”Ÿæˆã—ã€é…ç½®ãƒ»ã‚¹ã‚¿ã‚¤ãƒ«ã‚’è¨­å®šã™ã‚‹ã€‚
 // ============================================================
 // ============================================================
-// ƒ{ƒ^ƒ“‚Ì‰Šú‰»
-// ‘Sƒ{ƒ^ƒ“‚ğ¶¬‚µA”z’uEƒXƒ^ƒCƒ‹‚ğİ’è‚·‚éB
+// ãƒœã‚¿ãƒ³ã®åˆæœŸåŒ–
+// å…¨ãƒœã‚¿ãƒ³ã‚’ç”Ÿæˆã—ã€é…ç½®ãƒ»ã‚¹ã‚¿ã‚¤ãƒ«ã‚’è¨­å®šã™ã‚‹ã€‚
 // ============================================================
 void Buttons::Init(void)
 {
-    // ‰æ–Ê’†‰›XÀ•W
+    // ç”»é¢ä¸­å¤®Xåº§æ¨™
     const float centerX = Config::SCREEN_W * 0.5f;
 
-    // ---- ƒƒCƒ“ƒƒjƒ…[ ----
+    // ---- ãƒ¡ã‚¤ãƒ³ãƒ¡ãƒ‹ãƒ¥ãƒ¼ ----
     btnStart = UI::MakeButton(
         centerX - BTN_WIDTH / 2, MAIN_MENU_START_Y,
-        BTN_WIDTH, BTN_HEIGHT, "ƒQ[ƒ€ ŠJn", ButtonStyle::BTN_OUTLINE);
+        BTN_WIDTH, BTN_HEIGHT, "ã‚²ãƒ¼ãƒ  é–‹å§‹", ButtonStyle::BTN_OUTLINE);
 
     btnLevelSelect = UI::MakeButton(
         centerX - BTN_WIDTH / 2, MAIN_MENU_START_Y + MAIN_MENU_GAP_Y,
-        BTN_WIDTH, BTN_HEIGHT, "ƒŒƒxƒ‹ ‘I‘ğ", ButtonStyle::BTN_OUTLINE);
+        BTN_WIDTH, BTN_HEIGHT, "ãƒ¬ãƒ™ãƒ« é¸æŠ", ButtonStyle::BTN_OUTLINE);
 
     btnSettings = UI::MakeButton(
         centerX - BTN_WIDTH / 2, MAIN_MENU_START_Y + MAIN_MENU_GAP_Y * 2,
-        BTN_WIDTH, BTN_HEIGHT, "ƒQ[ƒ€ I—¹", ButtonStyle::BTN_OUTLINE);
+        BTN_WIDTH, BTN_HEIGHT, "ã‚²ãƒ¼ãƒ  çµ‚äº†", ButtonStyle::BTN_OUTLINE);
 
-    // ---- I—¹Šm”Fƒ_ƒCƒAƒƒO ----
+    // ---- çµ‚äº†ç¢ºèªãƒ€ã‚¤ã‚¢ãƒ­ã‚° ----
     btnExitConfirm = UI::MakeButton(
         centerX - DIALOG_BTN_WIDTH - DIALOG_BTN_OFFSET, DIALOG_BTN_Y,
-        DIALOG_BTN_WIDTH, DIALOG_BTN_HEIGHT, "‚Í‚¢ (I—¹)", ButtonStyle::BTN_DANGER);
+        DIALOG_BTN_WIDTH, DIALOG_BTN_HEIGHT, "ã¯ã„ (çµ‚äº†)", ButtonStyle::BTN_DANGER);
 
     btnExitCancel = UI::MakeButton(
         centerX + DIALOG_BTN_OFFSET, DIALOG_BTN_Y,
-        DIALOG_BTN_WIDTH, DIALOG_BTN_HEIGHT, "‚¢‚¢‚¦", ButtonStyle::BTN_OUTLINE);
+        DIALOG_BTN_WIDTH, DIALOG_BTN_HEIGHT, "ã„ã„ãˆ", ButtonStyle::BTN_OUTLINE);
 
-    // ---- ƒŒƒxƒ‹‘I‘ği3~3 ƒOƒŠƒbƒhj----
+    // ---- ãƒ¬ãƒ™ãƒ«é¸æŠï¼ˆ3Ã—3 ã‚°ãƒªãƒƒãƒ‰ï¼‰----
     for (int i = 0; i < Config::LEVEL_COUNT; i++)
     {
         const int row = i / GRID_COLS;
@@ -106,58 +106,58 @@ void Buttons::Init(void)
         btnLevels[i].enabled = Config::LEVEL_UNLOCKED[i];
     }
 
-    // ---- –ß‚éƒ{ƒ^ƒ“ ----
+    // ---- æˆ»ã‚‹ãƒœã‚¿ãƒ³ ----
     btnBack = UI::MakeButton(
         BACK_BTN_X, BACK_BTN_Y, BACK_BTN_SIZE, BACK_BTN_SIZE,
         "", ButtonStyle::BTN_OUTLINE);
 
-    // ---- ƒQ[ƒ€’†‚Ìƒ|[ƒYƒ{ƒ^ƒ“ ----
-    // š C³F‰æ–ÊŠO‚Éo‚È‚¢‚æ‚¤‚ÉA‰æ–Ê•‚©‚çˆø‚­
+    // ---- ã‚²ãƒ¼ãƒ ä¸­ã®ãƒãƒ¼ã‚ºãƒœã‚¿ãƒ³ ----
+    // â˜… ä¿®æ­£ï¼šç”»é¢å¤–ã«å‡ºãªã„ã‚ˆã†ã«ã€ç”»é¢å¹…ã‹ã‚‰å¼•ã
     btnPauseTop = UI::MakeButton(
         Config::SCREEN_W - PAUSE_BTN_WIDTH - PAUSE_BTN_X, PAUSE_BTN_Y,
-        PAUSE_BTN_WIDTH, PAUSE_BTN_HEIGHT, "ƒ|[ƒY", ButtonStyle::BTN_OUTLINE);
+        PAUSE_BTN_WIDTH, PAUSE_BTN_HEIGHT, "ãƒãƒ¼ã‚º", ButtonStyle::BTN_OUTLINE);
 
-    // ---- ƒ|[ƒYƒƒjƒ…[ ----
+    // ---- ãƒãƒ¼ã‚ºãƒ¡ãƒ‹ãƒ¥ãƒ¼ ----
     btnResume = UI::MakeButton(
         centerX - BTN_WIDTH / 2, PAUSE_MENU_START_Y,
-        BTN_WIDTH, BTN_HEIGHT, "ƒQ[ƒ€ÄŠJ", ButtonStyle::BTN_OUTLINE);
+        BTN_WIDTH, BTN_HEIGHT, "ã‚²ãƒ¼ãƒ å†é–‹", ButtonStyle::BTN_OUTLINE);
 
     btnRestart = UI::MakeButton(
         centerX - BTN_WIDTH / 2, PAUSE_MENU_START_Y + PAUSE_MENU_GAP_Y,
-        BTN_WIDTH, BTN_HEIGHT, "ƒXƒe[ƒW‚â‚è’¼‚µ", ButtonStyle::BTN_OUTLINE);
+        BTN_WIDTH, BTN_HEIGHT, "ã‚¹ãƒ†ãƒ¼ã‚¸ã‚„ã‚Šç›´ã—", ButtonStyle::BTN_OUTLINE);
 
     btnMenuPause = UI::MakeButton(
         centerX - BTN_WIDTH / 2, PAUSE_MENU_START_Y + PAUSE_MENU_GAP_Y * 2,
-        BTN_WIDTH, BTN_HEIGHT, "ƒ^ƒCƒgƒ‹‚Ö–ß‚é", ButtonStyle::BTN_OUTLINE);
+        BTN_WIDTH, BTN_HEIGHT, "ã‚¿ã‚¤ãƒˆãƒ«ã¸æˆ»ã‚‹", ButtonStyle::BTN_OUTLINE);
 
     // ============================================================
-    // ---- ƒNƒŠƒA‰æ–Êi3‚Â‚Ìƒ{ƒ^ƒ“‚ğ‹Ï“™”z’uj----
+    // ---- ã‚¯ãƒªã‚¢ç”»é¢ï¼ˆ3ã¤ã®ãƒœã‚¿ãƒ³ã‚’å‡ç­‰é…ç½®ï¼‰----
     // ============================================================
-    // 3‚Â‚Ìƒ{ƒ^ƒ“‚Ì‡Œv•‚ÆŒ„ŠÔ‚ğŒvZ‚µ‚ÄA’†‰›‚É”z’u‚·‚é
+    // 3ã¤ã®ãƒœã‚¿ãƒ³ã®åˆè¨ˆå¹…ã¨éš™é–“ã‚’è¨ˆç®—ã—ã¦ã€ä¸­å¤®ã«é…ç½®ã™ã‚‹
     const float totalWidth = (RESULT_BTN_WIDTH * 3.0f) + (RESULT_BTN_OFFSET * 2.0f);
     const float startX = centerX - (totalWidth / 2.0f);
 
     btnClearRetry = UI::MakeButton(
         startX, RESULT_BTN_Y,
-        RESULT_BTN_WIDTH, BTN_HEIGHT, "‚à‚¤ˆê“x", ButtonStyle::BTN_OUTLINE);
+        RESULT_BTN_WIDTH, BTN_HEIGHT, "ã‚‚ã†ä¸€åº¦", ButtonStyle::BTN_OUTLINE);
 
     btnNext = UI::MakeButton(
         startX + RESULT_BTN_WIDTH + RESULT_BTN_OFFSET, RESULT_BTN_Y,
-        RESULT_BTN_WIDTH, BTN_HEIGHT, "Ÿ‚ÌƒXƒe[ƒW", ButtonStyle::BTN_FILLED);
+        RESULT_BTN_WIDTH, BTN_HEIGHT, "æ¬¡ã®ã‚¹ãƒ†ãƒ¼ã‚¸", ButtonStyle::BTN_FILLED);
 
     btnClearMenu = UI::MakeButton(
         startX + (RESULT_BTN_WIDTH + RESULT_BTN_OFFSET) * 2.0f, RESULT_BTN_Y,
-        RESULT_BTN_WIDTH, BTN_HEIGHT, "ƒ^ƒCƒgƒ‹‚Ö", ButtonStyle::BTN_OUTLINE);
+        RESULT_BTN_WIDTH, BTN_HEIGHT, "ã‚¿ã‚¤ãƒˆãƒ«ã¸", ButtonStyle::BTN_OUTLINE);
 
-    // ---- ƒQ[ƒ€ƒI[ƒo[‰æ–Ê ----
-    // 2‚Â‚Ìƒ{ƒ^ƒ“‚ğ’†‰›‚É”z’u
+    // ---- ã‚²ãƒ¼ãƒ ã‚ªãƒ¼ãƒãƒ¼ç”»é¢ ----
+    // 2ã¤ã®ãƒœã‚¿ãƒ³ã‚’ä¸­å¤®ã«é…ç½®
     const float overStartX = centerX - RESULT_BTN_WIDTH - (RESULT_BTN_OFFSET / 2.0f);
 
     btnOverRetry = UI::MakeButton(
         overStartX, RESULT_BTN_Y,
-        RESULT_BTN_WIDTH, BTN_HEIGHT, "ƒŠƒgƒ‰ƒC", ButtonStyle::BTN_DANGER);
+        RESULT_BTN_WIDTH, BTN_HEIGHT, "ãƒªãƒˆãƒ©ã‚¤", ButtonStyle::BTN_DANGER);
 
     btnOverMenu = UI::MakeButton(
         overStartX + RESULT_BTN_WIDTH + RESULT_BTN_OFFSET, RESULT_BTN_Y,
-        RESULT_BTN_WIDTH, BTN_HEIGHT, "ƒ^ƒCƒgƒ‹‚Ö", ButtonStyle::BTN_OUTLINE);
+        RESULT_BTN_WIDTH, BTN_HEIGHT, "ã‚¿ã‚¤ãƒˆãƒ«ã¸", ButtonStyle::BTN_OUTLINE);
 }

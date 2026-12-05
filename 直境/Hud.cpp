@@ -1,81 +1,81 @@
-#include <cstdio>
+ï»¿#include <cstdio>
 #include "Hud.h"
-#include "Config.h"     // š•ÏXFconfig.h ¨ Config.h
+#include "Config.h"     // â˜…å¤‰æ›´ï¼šconfig.h â†’ Config.h
 #include "Input.h"
 
 // ============================================================
-// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
-// ‘Sƒƒ“ƒo‚ð–¾Ž¦“I‚É‰Šú‰»‚·‚éB
+// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
+// å…¨ãƒ¡ãƒ³ãƒã‚’æ˜Žç¤ºçš„ã«åˆæœŸåŒ–ã™ã‚‹ã€‚
 // ============================================================
 Hud::Hud(void)
-    : timeScale_(Config::NORMAL_TIME_SCALE)   // ŽžŠÔ”{—¦i‰Šú’lF’Êí 1.0j
-    , isPressed_(false)                       // ƒ{ƒ^ƒ“‰Ÿ‰ºó‘Ô
+    : timeScale_(Config::NORMAL_TIME_SCALE)   // æ™‚é–“å€çŽ‡ï¼ˆåˆæœŸå€¤ï¼šé€šå¸¸ 1.0ï¼‰
+    , isPressed_(false)                       // ãƒœã‚¿ãƒ³æŠ¼ä¸‹çŠ¶æ…‹
 {
 }
 
 // ============================================================
-// XV
-// ƒ{ƒ^ƒ““ü—Íiƒ}ƒEƒX / ƒpƒbƒh / ƒL[ƒ{[ƒhj‚ðŒŸo‚µA
-// ŽžŠÔ”{—¦‚ð‚È‚ß‚ç‚©‚É•âŠÔ‚·‚éB
+// æ›´æ–°
+// ãƒœã‚¿ãƒ³å…¥åŠ›ï¼ˆãƒžã‚¦ã‚¹ / ãƒ‘ãƒƒãƒ‰ / ã‚­ãƒ¼ãƒœãƒ¼ãƒ‰ï¼‰ã‚’æ¤œå‡ºã—ã€
+// æ™‚é–“å€çŽ‡ã‚’ãªã‚ã‚‰ã‹ã«è£œé–“ã™ã‚‹ã€‚
 // ============================================================
 void Hud::Update(void)
 {
-    // ƒ}ƒEƒXÀ•W‚ðŽæ“¾
+    // ãƒžã‚¦ã‚¹åº§æ¨™ã‚’å–å¾—
     int mx, my;
     GetMousePoint(&mx, &my);
 
-    // ---- ƒ}ƒEƒX“ü—Í ----
-    // ƒ{ƒ^ƒ“‹éŒ`“à‚Å¶ƒNƒŠƒbƒN‚ª‰Ÿ‚³‚ê‚Ä‚¢‚é‚©
+    // ---- ãƒžã‚¦ã‚¹å…¥åŠ› ----
+    // ãƒœã‚¿ãƒ³çŸ©å½¢å†…ã§å·¦ã‚¯ãƒªãƒƒã‚¯ãŒæŠ¼ã•ã‚Œã¦ã„ã‚‹ã‹
     const bool mousePressed =
         (mx >= Config::BUTTON_X1 && mx <= Config::BUTTON_X2 &&
             my >= Config::BUTTON_Y1 && my <= Config::BUTTON_Y2) &&
         ((GetMouseInput() & MOUSE_INPUT_LEFT) != 0);
 
-    // ---- ƒpƒbƒh“ü—Í ----
-    // ¶Œ¨ƒ{ƒ^ƒ“iLj‚Ü‚½‚Í A ƒ{ƒ^ƒ“‚ÅŽžŠÔŒ¸‘¬
+    // ---- ãƒ‘ãƒƒãƒ‰å…¥åŠ› ----
+    // å·¦è‚©ãƒœã‚¿ãƒ³ï¼ˆLï¼‰ã¾ãŸã¯ A ãƒœã‚¿ãƒ³ã§æ™‚é–“æ¸›é€Ÿ
     const bool padPressed =
         Input::IsPadPressed(PAD_INPUT_L) ||
         Input::IsPadPressed(PAD_INPUT_A);
 
-    // ---- ƒL[ƒ{[ƒh“ü—Í ----
-    // ƒXƒy[ƒXƒL[‚ÅŽžŠÔŒ¸‘¬
+    // ---- ã‚­ãƒ¼ãƒœãƒ¼ãƒ‰å…¥åŠ› ----
+    // ã‚¹ãƒšãƒ¼ã‚¹ã‚­ãƒ¼ã§æ™‚é–“æ¸›é€Ÿ
     const bool keyPressed = (CheckHitKey(KEY_INPUT_SPACE) != 0);
 
-    // ‚¢‚¸‚ê‚©‚Ì“ü—Í‚ª‰Ÿ‚³‚ê‚Ä‚¢‚ê‚Îu‰Ÿ‰º’†v
+    // ã„ãšã‚Œã‹ã®å…¥åŠ›ãŒæŠ¼ã•ã‚Œã¦ã„ã‚Œã°ã€ŒæŠ¼ä¸‹ä¸­ã€
     isPressed_ = mousePressed || keyPressed || padPressed;
 
-    // ŽžŠÔ”{—¦‚ð‚È‚ß‚ç‚©‚É•âŠÔ
+    // æ™‚é–“å€çŽ‡ã‚’ãªã‚ã‚‰ã‹ã«è£œé–“
     const float target = isPressed_ ? Config::SLOW_TIME_SCALE : Config::NORMAL_TIME_SCALE;
     timeScale_ += (target - timeScale_) * Config::TIME_SCALE_LERP;
 }
 
 // ============================================================
-// •`‰æ
-// TIME DILATION ƒ{ƒ^ƒ“‚ÆŒ»Ý‚Ì”{—¦‚ð•`‰æ‚·‚éB
+// æç”»
+// TIME DILATION ãƒœã‚¿ãƒ³ã¨ç¾åœ¨ã®å€çŽ‡ã‚’æç”»ã™ã‚‹ã€‚
 // ============================================================
 void Hud::Draw(void)
 {
-    // ‰Ÿ‚³‚ê‚Ä‚¢‚éŽž‚ÍÂA’ÊíŽž‚ÍˆÃ‚¢ƒOƒŒ[
+    // æŠ¼ã•ã‚Œã¦ã„ã‚‹æ™‚ã¯é’ã€é€šå¸¸æ™‚ã¯æš—ã„ã‚°ãƒ¬ãƒ¼
     const unsigned int color = isPressed_
         ? GetColor(BTN_PRESSED_R, BTN_PRESSED_G, BTN_PRESSED_B)
         : GetColor(BTN_NORMAL_R, BTN_NORMAL_G, BTN_NORMAL_B);
 
-    // ƒ{ƒ^ƒ“–{‘Ìi“h‚è‚Â‚Ô‚µj
+    // ãƒœã‚¿ãƒ³æœ¬ä½“ï¼ˆå¡—ã‚Šã¤ã¶ã—ï¼‰
     DrawBox(Config::BUTTON_X1, Config::BUTTON_Y1,
         Config::BUTTON_X2, Config::BUTTON_Y2, color, TRUE);
 
-    // ƒ{ƒ^ƒ“˜gü
+    // ãƒœã‚¿ãƒ³æž ç·š
     DrawBox(Config::BUTTON_X1, Config::BUTTON_Y1,
         Config::BUTTON_X2, Config::BUTTON_Y2,
         GetColor(BORDER_R, BORDER_G, BORDER_B), FALSE);
 
-    // ƒ‰ƒxƒ‹i1s–ÚFƒ^ƒCƒgƒ‹j
+    // ãƒ©ãƒ™ãƒ«ï¼ˆ1è¡Œç›®ï¼šã‚¿ã‚¤ãƒˆãƒ«ï¼‰
     DrawString(Config::BUTTON_X1 + TEXT_OFFSET_X,
         Config::BUTTON_Y1 + TEXT_OFFSET_Y1,
         "TIME DILATION",
         isPressed_ ? Config::COL_CYAN() : Config::COL_WHITE());
 
-    // Œ»Ý‚Ì”{—¦‚Æƒqƒ“ƒgi2s–Új
+    // ç¾åœ¨ã®å€çŽ‡ã¨ãƒ’ãƒ³ãƒˆï¼ˆ2è¡Œç›®ï¼‰
     char buf[MAX_TEXT_BUFFER];
     sprintf_s(buf, "[SPACE] x %.2f", timeScale_);
     DrawString(Config::BUTTON_X1 + TEXT_OFFSET_X,

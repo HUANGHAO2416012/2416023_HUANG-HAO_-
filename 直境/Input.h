@@ -1,78 +1,78 @@
-#pragma once
+ï»¿#pragma once
 #include "DxLib.h"
 
 // ============================================================
-// Input ƒNƒ‰ƒX
-// ƒ}ƒEƒXEƒL[ƒ{[ƒhEƒQ[ƒ€ƒpƒbƒh‚Ì“ü—Í‚ğ’ŠÛ‰»‚·‚éB
+// Input ã‚¯ãƒ©ã‚¹
+// ãƒã‚¦ã‚¹ãƒ»ã‚­ãƒ¼ãƒœãƒ¼ãƒ‰ãƒ»ã‚²ãƒ¼ãƒ ãƒ‘ãƒƒãƒ‰ã®å…¥åŠ›ã‚’æŠ½è±¡åŒ–ã™ã‚‹ã€‚
 //
-// E‘Sƒƒ“ƒo‚ğ static ‚É‚µ‚Ä‚¢‚é‚½‚ßA
-//   Input::Update() / Input::MenuUp() ‚Ì‚æ‚¤‚É
-//   ƒCƒ“ƒXƒ^ƒ“ƒX‚ğ¶¬‚¹‚¸‚ÉŒÄ‚Ño‚¹‚éB
-// Eu‰Ÿ‚µ‚½uŠÔv‚ğ•Ô‚·ŠÖ”‚Í•›ì—p‚È‚µ
-//   i“¯ˆêƒtƒŒ[ƒ€“à‚Å•¡”‰ñŒÄ‚ñ‚Å‚à“¯‚¶’l‚ğ•Ô‚·j
-// EEscape ƒL[‚à trigger ‰»‚µA‰Ÿ‚µ‚Á‚Ï‚È‚µ‚Å˜A‘±”­‰Î‚µ‚È‚¢
+// ãƒ»å…¨ãƒ¡ãƒ³ãƒã‚’ static ã«ã—ã¦ã„ã‚‹ãŸã‚ã€
+//   Input::Update() / Input::MenuUp() ã®ã‚ˆã†ã«
+//   ã‚¤ãƒ³ã‚¹ã‚¿ãƒ³ã‚¹ã‚’ç”Ÿæˆã›ãšã«å‘¼ã³å‡ºã›ã‚‹ã€‚
+// ãƒ»ã€ŒæŠ¼ã—ãŸç¬é–“ã€ã‚’è¿”ã™é–¢æ•°ã¯å‰¯ä½œç”¨ãªã—
+//   ï¼ˆåŒä¸€ãƒ•ãƒ¬ãƒ¼ãƒ å†…ã§è¤‡æ•°å›å‘¼ã‚“ã§ã‚‚åŒã˜å€¤ã‚’è¿”ã™ï¼‰
+// ãƒ»Escape ã‚­ãƒ¼ã‚‚ trigger åŒ–ã—ã€æŠ¼ã—ã£ã±ãªã—ã§é€£ç¶šç™ºç«ã—ãªã„
 // ============================================================
 class Input
 {
 
 public:
 
-    static constexpr int   DEADZONE = 200;              // -1000`1000 ‚Ì‚¤‚¿–³‹‚·‚é”ÍˆÍ
-    static constexpr float AXIS_SCALE = 1.0f / 1000.0f;   // -1000`1000 ¨ -1.0`1.0
-    static constexpr float AXIS_THRESHOLD = 0.6f;             // •ûŒü“ü—Í‚Æ‚İ‚È‚·è‡’l
+    static constexpr int   DEADZONE = 200;              // -1000ï½1000 ã®ã†ã¡ç„¡è¦–ã™ã‚‹ç¯„å›²
+    static constexpr float AXIS_SCALE = 1.0f / 1000.0f;   // -1000ï½1000 â†’ -1.0ï½1.0
+    static constexpr float AXIS_THRESHOLD = 0.6f;             // æ–¹å‘å…¥åŠ›ã¨ã¿ãªã™é–¾å€¤
 
-    // –ˆƒtƒŒ[ƒ€‚Ìæ“ª‚ÅŒÄ‚Ño‚·imain loop ‚Ì UpdateUIMouse ‚Ì’¼Œãj
+    // æ¯ãƒ•ãƒ¬ãƒ¼ãƒ ã®å…ˆé ­ã§å‘¼ã³å‡ºã™ï¼ˆmain loop ã® UpdateUIMouse ã®ç›´å¾Œï¼‰
     static void Update(void);
 
-    // ƒpƒbƒh‚ªÚ‘±‚³‚ê‚Ä‚¢‚é‚©
+    // ãƒ‘ãƒƒãƒ‰ãŒæ¥ç¶šã•ã‚Œã¦ã„ã‚‹ã‹
     static bool IsPadConnected(void);
 
-    // ƒpƒbƒh‚Ì¶ƒ{ƒ^ƒ“ó‘Ôi‰Ÿ‚µ‚Á‚Ï‚È‚µj
+    // ãƒ‘ãƒƒãƒ‰ã®ç”Ÿãƒœã‚¿ãƒ³çŠ¶æ…‹ï¼ˆæŠ¼ã—ã£ã±ãªã—ï¼‰
     static bool IsPadPressed(int button);
 
-    // ƒpƒbƒhƒ{ƒ^ƒ“‚Ìu‰Ÿ‚µ‚½uŠÔv
+    // ãƒ‘ãƒƒãƒ‰ãƒœã‚¿ãƒ³ã®ã€ŒæŠ¼ã—ãŸç¬é–“ã€
     static bool IsPadTriggered(int button);
 
-    // ¶ƒXƒeƒBƒbƒN‚ÌŒX‚«i-1.0 ` 1.0j
+    // å·¦ã‚¹ãƒ†ã‚£ãƒƒã‚¯ã®å‚¾ãï¼ˆ-1.0 ï½ 1.0ï¼‰
     static float GetPadAxisX(void);
     static float GetPadAxisY(void);
 
-    // ---- ƒƒjƒ…[—p‚Ì’ŠÛ“ü—ÍitriggerA•›ì—p‚È‚µj ----
+    // ---- ãƒ¡ãƒ‹ãƒ¥ãƒ¼ç”¨ã®æŠ½è±¡å…¥åŠ›ï¼ˆtriggerã€å‰¯ä½œç”¨ãªã—ï¼‰ ----
     static bool MenuUp(void);
     static bool MenuDown(void);
     static bool MenuLeft(void);
     static bool MenuRight(void);
-    static bool MenuConfirm(void);    // A ƒ{ƒ^ƒ“ / ƒ}ƒEƒX¶ƒNƒŠƒbƒNuŠÔ
-    static bool MenuCancel(void);     // B ƒ{ƒ^ƒ“ / Escapei‰Ÿ‚µ‚½uŠÔ‚Ì‚İj
+    static bool MenuConfirm(void);    // A ãƒœã‚¿ãƒ³ / ãƒã‚¦ã‚¹å·¦ã‚¯ãƒªãƒƒã‚¯ç¬é–“
+    static bool MenuCancel(void);     // B ãƒœã‚¿ãƒ³ / Escapeï¼ˆæŠ¼ã—ãŸç¬é–“ã®ã¿ï¼‰
 
-    // ---- ƒQ[ƒ€—pitriggerA•›ì—p‚È‚µj ----
-    static bool PauseTriggered(void); // START ƒ{ƒ^ƒ“ / Escapei‰Ÿ‚µ‚½uŠÔ‚Ì‚İj
+    // ---- ã‚²ãƒ¼ãƒ ç”¨ï¼ˆtriggerã€å‰¯ä½œç”¨ãªã—ï¼‰ ----
+    static bool PauseTriggered(void); // START ãƒœã‚¿ãƒ³ / Escapeï¼ˆæŠ¼ã—ãŸç¬é–“ã®ã¿ï¼‰
 
 private:
 
-    // ---- ƒpƒbƒh¶ó‘Ô ----
-    static int s_prevPad;   // ‘OƒtƒŒ[ƒ€‚Ìƒ{ƒ^ƒ“ó‘Ô
-    static int s_currPad;   // ¡ƒtƒŒ[ƒ€‚Ìƒ{ƒ^ƒ“ó‘Ô
+    // ---- ãƒ‘ãƒƒãƒ‰ç”ŸçŠ¶æ…‹ ----
+    static int s_prevPad;   // å‰ãƒ•ãƒ¬ãƒ¼ãƒ ã®ãƒœã‚¿ãƒ³çŠ¶æ…‹
+    static int s_currPad;   // ä»Šãƒ•ãƒ¬ãƒ¼ãƒ ã®ãƒœã‚¿ãƒ³çŠ¶æ…‹
 
-    // ---- ƒXƒeƒBƒbƒN’l ----
+    // ---- ã‚¹ãƒ†ã‚£ãƒƒã‚¯å€¤ ----
     static float s_axisX;
     static float s_axisY;
 
-    // ---- ‰Ÿ‚µ‚½uŠÔƒtƒ‰ƒOiUpdate ‚Å 1 ‰ñ‚¾‚¯ŒvZj ----
+    // ---- æŠ¼ã—ãŸç¬é–“ãƒ•ãƒ©ã‚°ï¼ˆUpdate ã§ 1 å›ã ã‘è¨ˆç®—ï¼‰ ----
     static bool s_upTrig;
     static bool s_downTrig;
     static bool s_leftTrig;
     static bool s_rightTrig;
     static bool s_escTrig;
 
-    // ---- ‘OƒtƒŒ[ƒ€‚Ì‰Ÿ‰ºó‘Ôitrigger ŒvZ—pj ----
+    // ---- å‰ãƒ•ãƒ¬ãƒ¼ãƒ ã®æŠ¼ä¸‹çŠ¶æ…‹ï¼ˆtrigger è¨ˆç®—ç”¨ï¼‰ ----
     static bool s_prevUp;
     static bool s_prevDown;
     static bool s_prevLeft;
     static bool s_prevRight;
     static bool s_prevEsc;
 
-    // “à•”ƒwƒ‹ƒp[F\šƒL[EƒXƒeƒBƒbƒN‚ğ“‡‚µ‚½u‰Ÿ‚³‚ê‚Ä‚¢‚é‚©v
+    // å†…éƒ¨ãƒ˜ãƒ«ãƒ‘ãƒ¼ï¼šåå­—ã‚­ãƒ¼ãƒ»ã‚¹ãƒ†ã‚£ãƒƒã‚¯ã‚’çµ±åˆã—ãŸã€ŒæŠ¼ã•ã‚Œã¦ã„ã‚‹ã‹ã€
     static bool IsUpHeld(void);
     static bool IsDownHeld(void);
     static bool IsLeftHeld(void);

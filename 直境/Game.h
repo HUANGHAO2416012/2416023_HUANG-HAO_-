@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include <vector>
 #include "Config.h" 
 #include "Player.h"
@@ -9,109 +9,109 @@
 #include "SoundManager.h"
 
 // ============================================================
-// Game ƒNƒ‰ƒX
-// ƒQ[ƒ€‘S‘Ì‚Ìó‘ÔEƒIƒuƒWƒFƒNƒgEXVˆ—‚ğŠÇ—‚·‚éi‘S staticjB
+// Game ã‚¯ãƒ©ã‚¹
+// ã‚²ãƒ¼ãƒ å…¨ä½“ã®çŠ¶æ…‹ãƒ»ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆãƒ»æ›´æ–°å‡¦ç†ã‚’ç®¡ç†ã™ã‚‹ï¼ˆå…¨ staticï¼‰ã€‚
 //
-// E‘Sƒƒ“ƒo‚ğ static ‚É‚µ‚Ä‚¢‚é‚½‚ßA
-//   Game::gameState / Game::player ‚Ì‚æ‚¤‚É
-//   ƒCƒ“ƒXƒ^ƒ“ƒX‚ğ¶¬‚¹‚¸‚ÉƒAƒNƒZƒX‚Å‚«‚éB
-// Eƒ}ƒWƒbƒNƒiƒ“ƒo[‚Í public: static constexpr ‚ÉW–ñ‚·‚éB
+// ãƒ»å…¨ãƒ¡ãƒ³ãƒã‚’ static ã«ã—ã¦ã„ã‚‹ãŸã‚ã€
+//   Game::gameState / Game::player ã®ã‚ˆã†ã«
+//   ã‚¤ãƒ³ã‚¹ã‚¿ãƒ³ã‚¹ã‚’ç”Ÿæˆã›ãšã«ã‚¢ã‚¯ã‚»ã‚¹ã§ãã‚‹ã€‚
+// ãƒ»ãƒã‚¸ãƒƒã‚¯ãƒŠãƒ³ãƒãƒ¼ã¯ public: static constexpr ã«é›†ç´„ã™ã‚‹ã€‚
 // ============================================================
 class Game
 {
 public:
 
-    // ---- ’è”FƒvƒŒƒCƒ„[EƒJƒƒ‰ ----
-    static constexpr float PLAYER_RADIUS_SCALE = 0.05f; // ‰æ‘œƒTƒCƒY‚É‘Î‚·‚é“–‚½‚è”»’è‚Ì”ä—¦
-    static constexpr float RECT_HALF_SCALE = 0.5f;  // ‹éŒ`‚Ì”¼•ª‚ğ‹‚ß‚éŒW”
-    static constexpr float CAMERA_FOLLOW_RATIO = 0.3f;  // ƒvƒŒƒCƒ„[‚ğ‰æ–Ê¶‚©‚ç‰½Š„‚É’u‚­‚©
-    static constexpr float CAMERA_LERP_FACTOR = 0.1f;  // ƒJƒƒ‰‚Ì•½ŠŠˆÚ“®ŒW”
+    // ---- å®šæ•°ï¼šãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ãƒ»ã‚«ãƒ¡ãƒ© ----
+    static constexpr float PLAYER_RADIUS_SCALE = 0.05f; // ç”»åƒã‚µã‚¤ã‚ºã«å¯¾ã™ã‚‹å½“ãŸã‚Šåˆ¤å®šã®æ¯”ç‡
+    static constexpr float RECT_HALF_SCALE = 0.5f;  // çŸ©å½¢ã®åŠåˆ†ã‚’æ±‚ã‚ã‚‹ä¿‚æ•°
+    static constexpr float CAMERA_FOLLOW_RATIO = 0.3f;  // ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã‚’ç”»é¢å·¦ã‹ã‚‰ä½•å‰²ã«ç½®ãã‹
+    static constexpr float CAMERA_LERP_FACTOR = 0.1f;  // ã‚«ãƒ¡ãƒ©ã®å¹³æ»‘ç§»å‹•ä¿‚æ•°
 
-    // ---- ’è”F‰Šú‹L˜^ ----
-    static constexpr int   INIT_BEST_SCORE = 12500;  // ƒxƒXƒgƒXƒRƒA‚Ì‰Šú’l
-    static constexpr float INIT_BEST_TIME = 150.0f; // ƒxƒXƒgƒ^ƒCƒ€‚Ì‰Šú’li•bj
+    // ---- å®šæ•°ï¼šåˆæœŸè¨˜éŒ² ----
+    static constexpr int   INIT_BEST_SCORE = 12500;  // ãƒ™ã‚¹ãƒˆã‚¹ã‚³ã‚¢ã®åˆæœŸå€¤
+    static constexpr float INIT_BEST_TIME = 150.0f; // ãƒ™ã‚¹ãƒˆã‚¿ã‚¤ãƒ ã®åˆæœŸå€¤ï¼ˆç§’ï¼‰
 
-    // ---- ’è”FƒJƒEƒ“ƒgƒ_ƒEƒ“ ----
-    static constexpr float COUNTDOWN_DURATION = 3.0f; // ŠJn‘O‚ÌƒJƒEƒ“ƒgƒ_ƒEƒ“•b”
+    // ---- å®šæ•°ï¼šã‚«ã‚¦ãƒ³ãƒˆãƒ€ã‚¦ãƒ³ ----
+    static constexpr float COUNTDOWN_DURATION = 3.0f; // é–‹å§‹å‰ã®ã‚«ã‚¦ãƒ³ãƒˆãƒ€ã‚¦ãƒ³ç§’æ•°
 
-    static constexpr float NORMAL_BGM_PITCH = 1.0f; // ’Êí‚Ìƒsƒbƒ`
-    static constexpr float SLOW_BGM_PITCH = 0.7f; // ŠÔŒ¸‘¬‚Ìƒsƒbƒ`
+    static constexpr float NORMAL_BGM_PITCH = 1.0f; // é€šå¸¸æ™‚ã®ãƒ”ãƒƒãƒ
+    static constexpr float SLOW_BGM_PITCH = 0.7f; // æ™‚é–“æ¸›é€Ÿæ™‚ã®ãƒ”ãƒƒãƒ
 
-    //// ---- ’è”FƒXƒRƒAŒvZ ----
-    //static constexpr int SCORE_BASE = 12500;             // Šî‘bƒXƒRƒA
-    //static constexpr int SCORE_PENALTY_PER_SEC = 30;     // 1•b‚²‚Æ‚ÌŒ¸“_
-    //static constexpr int SCORE_OVER = 8500;              // ƒQ[ƒ€ƒI[ƒo[‚ÌƒXƒRƒA
+    //// ---- å®šæ•°ï¼šã‚¹ã‚³ã‚¢è¨ˆç®— ----
+    //static constexpr int SCORE_BASE = 12500;             // åŸºç¤ã‚¹ã‚³ã‚¢
+    //static constexpr int SCORE_PENALTY_PER_SEC = 30;     // 1ç§’ã”ã¨ã®æ¸›ç‚¹
+    //static constexpr int SCORE_OVER = 8500;              // ã‚²ãƒ¼ãƒ ã‚ªãƒ¼ãƒãƒ¼æ™‚ã®ã‚¹ã‚³ã‚¢
 
-    // ---- ’è”F¯‚Ì”»’èŠÔ ----
-    static constexpr float STAR_3_TIME = 45.0f; // 45•bˆÈ“à‚Å3‚Â¯
-    static constexpr float STAR_2_TIME = 60.0f; // 60•bˆÈ“à‚Å2‚Â¯
+    // ---- å®šæ•°ï¼šæ˜Ÿã®åˆ¤å®šæ™‚é–“ ----
+    static constexpr float STAR_3_TIME = 45.0f; // 45ç§’ä»¥å†…ã§3ã¤æ˜Ÿ
+    static constexpr float STAR_2_TIME = 60.0f; // 60ç§’ä»¥å†…ã§2ã¤æ˜Ÿ
 
     // ============================================================
-    // ƒQ[ƒ€ƒIƒuƒWƒFƒNƒg
+    // ã‚²ãƒ¼ãƒ ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆ
     // ============================================================
-    static Player            player;     // ƒvƒŒƒCƒ„[
-    static Portal            portal;     // ƒS[ƒ‹ƒ|[ƒ^ƒ‹
-    static std::vector<Trap> traps;      // •¡”‚Ìã©
-    static Background        background; // ”wŒi
+    static Player            player;     // ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼
+    static Portal            portal;     // ã‚´ãƒ¼ãƒ«ãƒãƒ¼ã‚¿ãƒ«
+    static std::vector<Trap> traps;      // è¤‡æ•°ã®ç½ 
+    static Background        background; // èƒŒæ™¯
     static Hud               hud;        // HUD
 
-    // ƒJƒƒ‰XÀ•W
+    // ã‚«ãƒ¡ãƒ©Xåº§æ¨™
     static float cameraX;
 
     // ============================================================
-    // ƒQ[ƒ€ó‘Ô
+    // ã‚²ãƒ¼ãƒ çŠ¶æ…‹
     // ============================================================
-    static GameState gameState;    // Œ»İ‚Ì‰æ–Êó‘Ô
-    static int       currentLevel; // Œ»İ‚ÌƒŒƒxƒ‹”Ô†i0 n‚Ü‚èj
-    static bool      quitGame;     // I—¹ƒtƒ‰ƒO
+    static GameState gameState;    // ç¾åœ¨ã®ç”»é¢çŠ¶æ…‹
+    static int       currentLevel; // ç¾åœ¨ã®ãƒ¬ãƒ™ãƒ«ç•ªå·ï¼ˆ0 å§‹ã¾ã‚Šï¼‰
+    static bool      quitGame;     // çµ‚äº†ãƒ•ãƒ©ã‚°
 
     // ============================================================
-    // ƒXƒRƒAEƒ^ƒCƒ€
+    // ã‚¹ã‚³ã‚¢ãƒ»ã‚¿ã‚¤ãƒ 
     // ============================================================
-    //static int   currentScore; // ¡‰ñ‚ÌƒXƒRƒA
-    //static int   bestScore;    // ƒxƒXƒgƒXƒRƒA
-    static float levelTimer;   // ƒŒƒxƒ‹Œo‰ßŠÔ
-    static float finalTime;    // ƒNƒŠƒA‚ÌÅIƒ^ƒCƒ€
-    static float bestTime;     // ƒxƒXƒgƒ^ƒCƒ€
+    //static int   currentScore; // ä»Šå›ã®ã‚¹ã‚³ã‚¢
+    //static int   bestScore;    // ãƒ™ã‚¹ãƒˆã‚¹ã‚³ã‚¢
+    static float levelTimer;   // ãƒ¬ãƒ™ãƒ«çµŒéæ™‚é–“
+    static float finalTime;    // ã‚¯ãƒªã‚¢æ™‚ã®æœ€çµ‚ã‚¿ã‚¤ãƒ 
+    static float bestTime;     // ãƒ™ã‚¹ãƒˆã‚¿ã‚¤ãƒ 
 
-    // ---- ƒJƒEƒ“ƒgƒ_ƒEƒ“ ----
-    static float countdownTimer; // c‚è•b”i0 ˆÈ‰º = ƒJƒEƒ“ƒgƒ_ƒEƒ“I—¹j
+    // ---- ã‚«ã‚¦ãƒ³ãƒˆãƒ€ã‚¦ãƒ³ ----
+    static float countdownTimer; // æ®‹ã‚Šç§’æ•°ï¼ˆ0 ä»¥ä¸‹ = ã‚«ã‚¦ãƒ³ãƒˆãƒ€ã‚¦ãƒ³çµ‚äº†ï¼‰
 
-    // ---- ¯ƒAƒjƒ[ƒVƒ‡ƒ“—p ----
-    static float clearAnimTimer; // ƒNƒŠƒA‰æ–Ê‚ÌŒo‰ßŠÔ
+    // ---- æ˜Ÿã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ç”¨ ----
+    static float clearAnimTimer; // ã‚¯ãƒªã‚¢ç”»é¢ã®çµŒéæ™‚é–“
 
     // ============================================================
-    // ŠÖ”
+    // é–¢æ•°
     // ============================================================
    
-    // ƒQ[ƒ€‘S‘Ì‚Ì‰Šú‰»i‰æ‘œE‰¹º‚Ìƒ[ƒhj
+    // ã‚²ãƒ¼ãƒ å…¨ä½“ã®åˆæœŸåŒ–ï¼ˆç”»åƒãƒ»éŸ³å£°ã®ãƒ­ãƒ¼ãƒ‰ï¼‰
     static void Init();
 
-    // w’è‚³‚ê‚½ƒŒƒxƒ‹ƒf[ƒ^‚ğ“Ç‚İ‚Ş
+    // æŒ‡å®šã•ã‚ŒãŸãƒ¬ãƒ™ãƒ«ãƒ‡ãƒ¼ã‚¿ã‚’èª­ã¿è¾¼ã‚€
     static void LoadLevel(int index);
 
-    // ‰~‚Æ‹éŒ`‚Ì“–‚½‚è”»’è
+    // å††ã¨çŸ©å½¢ã®å½“ãŸã‚Šåˆ¤å®š
     static bool CheckCircleRect(float cx, float cy, float r,
         float rx, float ry, float rw, float rh);
 
-    // ƒvƒŒƒCƒ„[‚ÌXVˆ—i•¨—‰‰Zj
-    // timeScale: Œ»İ‚ÌŠÔ”{—¦
-    // –ß‚è’l: •Ç‚ÉÕ“Ë‚µ‚½A‚Ü‚½‚Í‘¬“x‚ª’á‰º‚µ‚½ê‡‚Í trueiÆ€ƒ‚[ƒh•œ‹A—pj
+    // ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã®æ›´æ–°å‡¦ç†ï¼ˆç‰©ç†æ¼”ç®—ï¼‰
+    // timeScale: ç¾åœ¨ã®æ™‚é–“å€ç‡
+    // æˆ»ã‚Šå€¤: å£ã«è¡çªã—ãŸã€ã¾ãŸã¯é€Ÿåº¦ãŒä½ä¸‹ã—ãŸå ´åˆã¯ trueï¼ˆç…§æº–ãƒ¢ãƒ¼ãƒ‰å¾©å¸°ç”¨ï¼‰
     static bool UpdatePlayer(float timeScale);
 
-    // ƒJƒƒ‰‚Ì’Ç]XV
+    // ã‚«ãƒ¡ãƒ©ã®è¿½å¾“æ›´æ–°
     static void UpdateCamera(void);
 
-	// BGM‚ÌXV
+	// BGMã®æ›´æ–°
     static void UpdateBgmPitch(float timeScale);
    
 
 
     // -----------BGM-----------------
-    //  ƒTƒEƒ“ƒhŠÇ—
+    //  ã‚µã‚¦ãƒ³ãƒ‰ç®¡ç†
     static SoundManager soundManager; 
-    //  ƒƒjƒ…[BGMƒnƒ“ƒhƒ‹
+    //  ãƒ¡ãƒ‹ãƒ¥ãƒ¼BGMãƒãƒ³ãƒ‰ãƒ«
     static int bgmMenuHandle;
-    //  ƒQ[ƒ€BGMƒnƒ“ƒhƒ‹
+    //  ã‚²ãƒ¼ãƒ BGMãƒãƒ³ãƒ‰ãƒ«
     static int bgmGameHandle;        
 };
