@@ -58,8 +58,8 @@ class Config
 public:
 
     // ---- 定数：画面サイズ ----
-    static constexpr float SCREEN_W = 1280.0f; // 画面幅
-    static constexpr float SCREEN_H = 720.0f;  // 画面高さ
+    static constexpr float SCREEN_W = 1920.0f; // 画面幅
+    static constexpr float SCREEN_H = 1080.0f;  // 画面高さ
 
     // ---- 定数：プレイヤー ----
     static constexpr float PLAYER_SPEED = 2.0f; // 自動前進速度（timeScale の影響なし）

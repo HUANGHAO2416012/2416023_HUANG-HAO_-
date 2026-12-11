@@ -8,10 +8,11 @@ Player::Player(void)
     : graphHandle_(-1)                   // 画像ハンドル（未読み込み状態）
     , graphW_(0)                         // 画像の幅
     , graphH_(0)                         // 画像の高さ
-    , x_(0.0f)                           // 初期X座標
-    , y_(0.0f)                           // 初期Y座標
+    , x_(0.0f)                           // 初期X座標（地面）
+    , y_(0.0f)                           // 初期Y座標（地面）
     , radius_(DEFAULT_RADIUS)            // 当たり判定半径
     , scale_(1.0f)                       // 描画倍率
+    , height_(30.0f)                     // 2.5D用の高さ（初期値）
     , spin_(0.0f)                        // 自転角度
     , spinSpeed_(0.0f)                   // 自転速度
 {
@@ -35,22 +36,18 @@ Player::~Player(void)
 // ============================================================
 bool Player::Init(const char* graphPath, float x, float y, float radius, float scale)
 {
-    // 画像の読み込み
     graphHandle_ = LoadGraph(graphPath);
-    if (graphHandle_ == -1)
-    {
-        return false; // 読み込み失敗
-    }
+    if (graphHandle_ == -1) return false;
 
-    // 画像サイズを取得
     GetGraphSize(graphHandle_, &graphW_, &graphH_);
 
-    // パラメータの反映
     x_ = x;
     y_ = y;
     radius_ = radius;
     scale_ = scale;
-    spin_ = 0.0f; // 自転角度をリセット
+    // 2.5D表現のため、見た目の高さを半径の1.5倍に設定
+    height_ = radius_ * 1.5f;
+    spin_ = 0.0f;
 
     return true;
 }
@@ -60,12 +57,8 @@ bool Player::Init(const char* graphPath, float x, float y, float radius, float s
 // ============================================================
 bool Player::InitAutoRadius(const char* graphPath, float x, float y, float scale)
 {
-    // 画像の読み込み
     graphHandle_ = LoadGraph(graphPath);
-    if (graphHandle_ == -1)
-    {
-        return false;
-    }
+    if (graphHandle_ == -1) return false;
 
     GetGraphSize(graphHandle_, &graphW_, &graphH_);
 
@@ -75,10 +68,12 @@ bool Player::InitAutoRadius(const char* graphPath, float x, float y, float scale
     spin_ = 0.0f;
 
     // 画像の短辺を基準に半径を自動計算
-    // int から float への変換は static_cast で明示（C4244 警告対策）
     const float shortSide = static_cast<float>(graphW_ < graphH_ ? graphW_ : graphH_);
     const float displaySize = shortSide * scale;
     radius_ = displaySize * RADIUS_SCALE;
+
+    // ★ 2.5D用：球の高さを半径の1.5倍に設定（見た目が立つように）
+    height_ = radius_ * 1.5f;
 
     return true;
 }
@@ -88,66 +83,63 @@ bool Player::InitAutoRadius(const char* graphPath, float x, float y, float scale
 // ============================================================
 void Player::Update(void)
 {
-    // 自転角度を加算
     spin_ += spinSpeed_;
-
-    // 角度を -2π ～ 2π の範囲に正規化（オーバーフロー防止）
-    if (spin_ > TWO_PI)
-    {
-        spin_ -= TWO_PI;
-    }
-    else if (spin_ < -TWO_PI)
-    {
-        spin_ += TWO_PI;
-    }
+    if (spin_ > TWO_PI) spin_ -= TWO_PI;
+    else if (spin_ < -TWO_PI) spin_ += TWO_PI;
 }
 
 // ============================================================
-// 描画
+// ★ 修正：2.5D描画（地面の影 ＋ 浮き上がった本体）
 // ============================================================
-void Player::Draw(float screenX, float screenY, float sceneAngle, bool followScene)
+void Player::Draw(float screenX, float screenY, float depthScale)
 {
-    // 画像が未読み込みの場合は描画しない
-    if (graphHandle_ == -1)
-    {
-        return;
-    }
+    if (graphHandle_ == -1) return;
 
-    // スクリーン座標を整数に変換（ピクセル単位での描画）
     const int drawX = static_cast<int>(screenX);
     const int drawY = static_cast<int>(screenY);
 
-    // シーン回転に追従するかで最終的な描画角度を決定
-    const float drawAngle = followScene ? (sceneAngle + spin_) : spin_;
+    // 1. 地面の楕円形の影を描画（少しだけ縦に潰す）
+    int shadowW = static_cast<int>(radius_ * 1.5f * depthScale);
+    int shadowH = static_cast<int>(radius_ * 0.6f * depthScale); // 高さを0.6倍にして地面感を出す
 
-    // 画像の回転描画
-    DrawRotaGraph(
+    SetDrawBlendMode(DX_BLENDMODE_ALPHA, 120);
+    DrawOval(drawX, drawY, shadowW, shadowH, GetColor(0, 0, 0), TRUE);
+    SetDrawBlendMode(DX_BLENDMODE_NOBLEND, 0);
+
+    // 2. 球体本体の描画（★ 紙が立つように底辺を基準にする）
+    int gw, gh;
+    GetGraphSize(graphHandle_, &gw, &gh);
+
+    // 拡大率の計算（横より縦を少しだけ長くして「立っている感」を出す）
+    float finalScaleX = scale_ * depthScale;
+    float finalScaleY = scale_ * depthScale * 1.15f; // 縦に15%引き伸ばす
+
+    // ★ 重要：回転の中心を (画像の中心X, 画像の底辺Y) に設定する
+    // これにより、どれだけ縦に伸びても、底辺が必ず影の上に接地します
+    int anchorX = gw / 2;
+    int anchorY = gh; // 底辺
+
+    DrawRotaGraph3(
         drawX,
-        drawY,
-        scale_,             // 描画倍率
-        drawAngle,          // 回転角度（ラジアン）
+        drawY,          // 地面の座標（影の中心）
+        anchorX,
+        anchorY,
+        finalScaleX,
+        finalScaleY,
+        spin_,          // 自転角度
         graphHandle_,
-        TRUE                // 透過色を有効にする
+        TRUE
     );
 }
 
 // ============================================================
-// ★ 追加：照準角度の加算
-// 上下キーの入力を受け取り、角度を制限する。
+// 照準角度の加算（360度全方位対応）
 // ============================================================
 void Player::AddAimAngle(float delta)
 {
-    // 角度を加算
     aimAngle_ += delta;
 
-    // 角度制限：右方向（-80度 ～ +80度）の範囲に収める
-    // （左側に発射して詰むのを防ぐため、正面より少し後ろまでに制限）
-    if (aimAngle_ < -80.0f)
-    {
-        aimAngle_ = -80.0f;
-    }
-    if (aimAngle_ > 80.0f)
-    {
-        aimAngle_ = 80.0f;
-    }
+    // 0度～360度のループ処理
+    if (aimAngle_ < 0.0f) aimAngle_ += 360.0f;
+    if (aimAngle_ >= 360.0f) aimAngle_ -= 360.0f;
 }
