@@ -89,20 +89,22 @@ void Player::Update(void)
 }
 
 // ============================================================
-// ★ 修正：2.5D描画（地面の影 ＋ 浮き上がった本体）
+// ★ 修正：2.5D描画（纸が机の上に立っているような表現）
 // ============================================================
 void Player::Draw(float screenX, float screenY, float depthScale)
 {
     if (graphHandle_ == -1) return;
 
+    // screenX, screenY は「地面（机の表面）の座標」として扱う
     const int drawX = static_cast<int>(screenX);
     const int drawY = static_cast<int>(screenY);
 
-    // 1. 地面の楕円形の影を描画（少しだけ縦に潰す）
+    // 1. 地面の楕円形の影を描画
+    // 横に広く、縦に極端に潰すことで「机の上に落ちた影」を表現
     int shadowW = static_cast<int>(radius_ * 1.5f * depthScale);
-    int shadowH = static_cast<int>(radius_ * 0.6f * depthScale); // 高さを0.6倍にして地面感を出す
+    int shadowH = static_cast<int>(radius_ * 0.4f * depthScale);
 
-    SetDrawBlendMode(DX_BLENDMODE_ALPHA, 120);
+    SetDrawBlendMode(DX_BLENDMODE_ALPHA, 150);
     DrawOval(drawX, drawY, shadowW, shadowH, GetColor(0, 0, 0), TRUE);
     SetDrawBlendMode(DX_BLENDMODE_NOBLEND, 0);
 
@@ -110,12 +112,12 @@ void Player::Draw(float screenX, float screenY, float depthScale)
     int gw, gh;
     GetGraphSize(graphHandle_, &gw, &gh);
 
-    // 拡大率の計算（横より縦を少しだけ長くして「立っている感」を出す）
+    // 縦方向を少しだけ圧縮して、上から見下ろしている感（遠近感）を出す
     float finalScaleX = scale_ * depthScale;
-    float finalScaleY = scale_ * depthScale * 1.15f; // 縦に15%引き伸ばす
+    float finalScaleY = scale_ * depthScale * 0.85f; // 縦に15%圧縮
 
-    // ★ 重要：回転の中心を (画像の中心X, 画像の底辺Y) に設定する
-    // これにより、どれだけ縦に伸びても、底辺が必ず影の上に接地します
+    // ★ 超重要：回転の中心を (画像の中心X, 画像の底辺Y) に設定する
+    // これにより、球体の「底辺」が必ず地面の影の上に接地します
     int anchorX = gw / 2;
     int anchorY = gh; // 底辺
 
