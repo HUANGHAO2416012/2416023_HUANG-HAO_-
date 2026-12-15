@@ -91,7 +91,7 @@ void Player::Update(void)
 // ============================================================
 // ★ 修正：2.5D描画（纸が机の上に立っているような表現）
 // ============================================================
-void Player::Draw(float screenX, float screenY, float depthScale)
+void Player::Draw(float screenX, float screenY, float depthScale) const
 {
     if (graphHandle_ == -1) return;
 

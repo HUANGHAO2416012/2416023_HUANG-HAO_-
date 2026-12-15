@@ -1,11 +1,22 @@
 ﻿#include "Game.h"
 
 // ============================================================
+// 内部定数（跑酷用）
+// ============================================================
+namespace {
+    // プレイヤーが常に維持する最低右向き速度
+    constexpr float RUN_SPEED = 8.0f;
+
+    // 重力加速度（下方向へ引っ張る力）
+    constexpr float GRAVITY = 0.8f;
+}
+
+// ============================================================
 // ゲームの初期化
 // ============================================================
 void Game::Init()
 {
-    // 背景の読み込み（※斜め見下ろしの台球卓っぽい画像が望ましい）
+    // 背景の読み込み（※跑酷では使用しないが、将来の2D背景用に残す）
     background.Init("Data/Background/bg.png");
 
     // サウンドの初期化
@@ -21,6 +32,13 @@ void Game::Init()
     // メニュー用とゲーム用に同じハンドルを割り当てる
     bgmMenuHandle = bgmHandle;
     bgmGameHandle = bgmHandle;
+
+    // ========================================================
+    // ★ 3D 描画モードの初期化
+    // ========================================================
+    SetUseZBuffer3D(TRUE);             // Zバッファを有効にする
+    SetWriteZBuffer3D(TRUE);           // 深度書き込みを有効にする
+    SetCameraNearFar(10.0f, 10000.0f); // カメラのクリップ範囲
 }
 
 // ============================================================
@@ -35,31 +53,45 @@ void Game::LoadLevel(int index)
 
     const LevelData& levelData = Config::LEVELS[index];
 
+    // ========================================================
+    // プレイヤー初期化
+    // 3D跑酷では地面の高さ Y=0 からスタートする
+    // ========================================================
     player.InitAutoRadius("Data/Player/player.png",
-        levelData.playerX, levelData.playerY, PLAYER_RADIUS_SCALE);
-    portal.Init("Data/Portal/portal.png",
-        levelData.portalX, levelData.portalY, levelData.portalW, levelData.portalH);
+        levelData.playerX, 0.0f, PLAYER_RADIUS_SCALE);
 
+    // ポータル初期化
+    portal.Init("Data/Portal/portal.png",
+        levelData.portalX, levelData.portalY,
+        levelData.portalW, levelData.portalH);
+
+    // トラップ配列をクリアし、必要数だけ予約
     traps.clear();
     traps.reserve(levelData.trapCount);
+
     for (int i = 0; i < levelData.trapCount; i++)
     {
         traps.emplace_back();
         traps.back().Init(levelData.traps[i]);
     }
 
-    // ★ 2.5D台球なのでカメラは使用しない（常に画面固定）
+    // ========================================================
+    // カメラ・タイマー・カウントダウンのリセット
+    // ========================================================
     cameraX = 0.0f;
     levelTimer = 0.0f;
     countdownTimer = COUNTDOWN_DURATION;
     clearAnimTimer = 0.0f;
 
-    // ゲーム開始時は照準（エイム）モードからスタートする
-    player.SetAiming(true);
-
-    // ★ 初期角度は真上（-90度）に向ける
-    player.SetAimAngle(-90.0f);
-    player.Stop(); // 速度をゼロにリセット
+    // ========================================================
+    // ★ 跑酷モードの初期状態
+    // ・照準モードはオフ
+    // ・右方向へ自動的に走り出す
+    // ========================================================
+    player.SetAiming(false);
+    player.SetAimAngle(0.0f);
+    player.SetPosition(levelData.playerX, 0.0f);
+    player.SetVelocity(RUN_SPEED, 0.0f);
 }
 
 // ============================================================
@@ -73,6 +105,7 @@ bool Game::CheckCircleRect(float cx, float cy, float r,
     const float top = ry - rh * RECT_HALF_SCALE;
     const float bottom = ry + rh * RECT_HALF_SCALE;
 
+    // プレイヤー中心から最も近い長方形上の点を求める
     float nx = cx;
     float ny = cy;
     if (nx < left)   nx = left;
@@ -82,91 +115,92 @@ bool Game::CheckCircleRect(float cx, float cy, float r,
 
     const float dx = cx - nx;
     const float dy = cy - ny;
+
+    // 距離の二乗で判定（平方根を省略して高速化）
     return dx * dx + dy * dy < r * r;
 }
 
 // ============================================================
-// プレイヤーの更新（2.5D台球の物理演算）
+// プレイヤーの更新（3D 跑酷の物理演算）
+// 戻り値：true = 死亡（現状は使用しないが、将来の落下死などに備える）
 // ============================================================
 bool Game::UpdatePlayer(float timeScale)
 {
     float vx = player.GetVX();
     float vy = player.GetVY();
 
-    // 1. 台球の摩擦（毎フレーム減速させる）
-    constexpr float FRICTION = 0.992f;
-    vx *= FRICTION;
-    vy *= FRICTION;
+    // --------------------------------------------------------
+    // 1. 重力の適用
+    // 3D空間では Y は上方向が正なので、下方向へ引く
+    // --------------------------------------------------------
+    vy -= GRAVITY * timeScale;
 
+    // --------------------------------------------------------
+    // 2. 最低右向き速度の保証
+    // 跑酷ではプレイヤーは常に右へ進み続ける
+    // --------------------------------------------------------
+    if (vx < RUN_SPEED)
+    {
+        vx = RUN_SPEED;
+    }
+
+    // --------------------------------------------------------
+    // 3. 座標の更新
+    // --------------------------------------------------------
     float nextX = player.GetX() + vx * timeScale;
     float nextY = player.GetY() + vy * timeScale;
+
     const float radius = player.GetRadius();
 
-    // ========================================================
-    // 2. 四方のクッション（壁）の反射判定
-    // ※背景画像の「緑色の台面」の範囲に合わせて境界を内側に設定する
-    // ========================================================
-    // 実際の背景画像の台面に合わせて数値を微調整してください
-    constexpr float BORDER_LEFT = 200.0f; // 左の金属枠の内側
-    constexpr float BORDER_RIGHT = 1080.0f; // 右の金属枠の内側
-    constexpr float BORDER_TOP = 150.0f; // 奥の金属枠の内側
-    constexpr float BORDER_BOTTOM = 650.0f; // 手前の金属枠の内側
-
-    // 上下の壁（奥と手前）
-    if (nextY - radius < BORDER_TOP) {
-        nextY = BORDER_TOP + radius;
-        vy = -vy * Config::BOUNCE_FACTOR;
-    }
-    else if (nextY + radius > BORDER_BOTTOM) {
-        nextY = BORDER_BOTTOM - radius;
-        vy = -vy * Config::BOUNCE_FACTOR;
+    // --------------------------------------------------------
+    // 4. 地面との当たり判定
+    // 地面は Y=0。プレイヤーが地面より下に行かないようにする
+    // --------------------------------------------------------
+    if (nextY - radius < 0.0f)
+    {
+        nextY = radius;
+        vy = 0.0f; // 地面に着地したら垂直速度をゼロにする
     }
 
-    // 左右の壁
-    if (nextX - radius < BORDER_LEFT) {
-        nextX = BORDER_LEFT + radius;
-        vx = -vx * Config::BOUNCE_FACTOR;
-    }
-    else if (nextX + radius > BORDER_RIGHT) {
-        nextX = BORDER_RIGHT - radius;
-        vx = -vx * Config::BOUNCE_FACTOR;
-    }
-
+    // --------------------------------------------------------
+    // 5. 位置と速度を反映
+    // --------------------------------------------------------
     player.SetPosition(nextX, nextY);
     player.SetVelocity(vx, vy);
 
-    // 3. 停止判定（台球が完全に止まったらゲームオーバー）
-    // 速度の二乗が極端に小さくなったら「デッドボール」とみなす
-    constexpr float STOP_THRESHOLD = 0.5f;
-    if (vx * vx + vy * vy < STOP_THRESHOLD)
-    {
-        player.Stop();
-        return true; // 死亡（デッドボール）
-    }
-
+    // 跑酷では「停止＝死」ではないため、常に false を返す
     return false;
 }
 
 // ============================================================
-// カメラの追従更新（※2.5D台球では使用しない）
+// カメラの追従更新（横スクロール）
 // ============================================================
 void Game::UpdateCamera(void)
 {
-    // 画面固定のため、カメラは常に 0 に固定する
-    cameraX = 0.0f;
+    // プレイヤーを画面の左30%の位置に表示するようカメラを移動
+    float targetX = player.GetX() - Config::SCREEN_W * 0.3f;
+    if (targetX < 0.0f)
+    {
+        targetX = 0.0f;
+    }
+
+    // カメラを滑らかに追従させる
+    cameraX += (targetX - cameraX) * 0.15f;
 }
 
 // ============================================================
-// 時間減速時のBGMピッチ制御
+// 時間減速時の BGM ピッチ制御
 // ============================================================
 void Game::UpdateBgmPitch(float timeScale)
 {
     if (timeScale < 0.5f)
     {
+        // バレットタイム中は音程を下げる
         soundManager.SetBgmPitch(SLOW_BGM_PITCH);
     }
     else
     {
+        // 通常時は元の音程に戻す
         soundManager.SetBgmPitch(NORMAL_BGM_PITCH);
     }
 }

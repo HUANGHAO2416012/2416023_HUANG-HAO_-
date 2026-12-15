@@ -8,8 +8,8 @@
 // ・画像の読み込み・解放
 // ・位置・半径・描画倍率・自転角度の保持
 // ・物理演算用の速度ベクトル（vx, vy）の保持
-// ・弾道発射のための照準角度（aimAngle）と照準状態の管理
-// ・2.5D描画のための「高さ（height_）」の管理
+// ・3D空間投影のための「高さ（height_）」の管理
+// ・複数画像による回転アニメーション（フレーム）の管理
 // ============================================================
 class Player
 {
@@ -42,11 +42,13 @@ public:
     // 更新：自転角度を進め、-2π ～ 2π に正規化する
     void Update(void);
 
-    // ★ 2.5D描画用：スクリーン座標（地面の位置）と、奥行きスケールを受け取って描画する
-    void Draw(float screenX, float screenY, float depthScale);
+    // ★ 2.5D/3D 投影用描画：スクリーン座標と奥行きスケールを受け取って描画する
+    //   メンバ変数を変更しないため const を付与
+    void Draw(float screenX, float screenY, float depthScale) const;
 
     // ============================================================
-    // ★ 追加：弾道物理と照準（エイム）システム
+    // 弾道物理と照準（エイム）システム
+    // ※跑酷モードでは照準は使用しないが、互換性のため残す
     // ============================================================
     void SetVelocity(float vx, float vy) { vx_ = vx; vy_ = vy; }
     float GetVX() const { return vx_; }
@@ -75,8 +77,11 @@ public:
     bool IsLoaded(void) const { return graphHandle_ != -1; }
     int GetGraphHandle() const { return graphHandle_; }
 
-    // ★ 2.5D用：地面からの高さ（身長）の取得
+    // 3D投影用：地面からの高さ（身長）の取得
     float GetHeight() const { return height_; }
+
+    // ★ 追加：現在の自転角度（ラジアン）を取得する（2D描画回転用）
+    float GetSpinAngle() const { return spin_; }
 
 private:
 
@@ -94,9 +99,7 @@ private:
     float y_ = 0.0f;       // ワールドY座標（地面の位置）
     float radius_ = 0.0f;  // 当たり判定半径
     float scale_ = 1.0f;   // 描画倍率（1.0 = 原寸）
-
-    // ★ 2.5D用の高さ（ボールの中心が地面からどれだけ浮いているか）
-    float height_ = 30.0f;
+    float height_ = 30.0f; // 3D投影用の高さ（地面から中心まで）
 
     // ============================================================
     // 回転パラメータ
@@ -109,7 +112,6 @@ private:
     // ============================================================
     float vx_ = 0.0f;        // X軸の移動速度（ピクセル/フレーム）
     float vy_ = 0.0f;        // Y軸の移動速度（ピクセル/フレーム）
-    float aimAngle_ = 0.0f;  // 照準の角度（度数法で管理、右向きが0度）
+    float aimAngle_ = 0.0f;  // 照準の角度（度数法、右向き0度）
     bool  isAiming_ = false; // 照準モード中かどうかのフラグ
-
 };

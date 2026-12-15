@@ -11,24 +11,17 @@
 #include "Input.h"
 
 // ============================================================
-// 内部定数
+// 内部定数（跑酷用）
 // ============================================================
 namespace {
-    constexpr float AIM_SPEED = 1.5f; // 照準の回転速度（360度対応）
-
-    // 2.5D奥行きスケールの定数（画面上部: 0.8倍 ～ 画面下部: 1.2倍）
-    constexpr float SCALE_MIN = 0.8f;
-    constexpr float SCALE_MAX = 1.2f;
+    // ジャンプの初速度（上方向）。大きくすると高く跳ぶ。
+    constexpr float JUMP_POWER = 16.0f;
 }
 
 // ============================================================
 // 静的メンバ変数の実体定義
 // ============================================================
 bool Screens::s_exitConfirmOpen = false;
-int  Screens::s_levelSelectFocus = -1;
-int  Screens::s_pauseFocus = -1;
-int  Screens::s_clearFocus = -1;
-int  Screens::s_overFocus = -1;
 
 // ============================================================
 //  メインメニュー
@@ -185,108 +178,102 @@ void Screens::DrawLevelSelect(void)
 }
 
 // ============================================================
-//  ゲーム中（2.5D レンダリングコア）
+//  ゲーム中（3D 跑道 + 2D 纸片跑酷）
 // ============================================================
 void Screens::DrawGameWorld(void)
 {
-    // 台球卓の背景
-    Game::background.Draw();
+    // --------------------------------------------------------
+    // 1. 3D シーン描画
+    // --------------------------------------------------------
+    SetUseZBuffer3D(TRUE);
+    SetWriteZBuffer3D(TRUE);
+    ClearDrawScreenZBuffer();
 
-    // ポータル（穴）は地面の最下層に描画
-    Game::portal.Draw(0.0f);
+    Config::Draw3DTrack(Game::player.GetX());
 
-    // Y軸ソート用のリスト
-    struct RenderObj {
-        float y;
-        int type; // 0: Trap, 1: Player
-        int index;
-    };
-    std::vector<RenderObj> renderList;
+    // --------------------------------------------------------
+    // 2. ★ 3Dカメラ有効中に各オブジェクトのスクリーン座標を計算しておく
+    // --------------------------------------------------------
+    const VECTOR portalScreen =
+        ConvWorldPosToScreenPos(VGet(Game::portal.GetX(),
+            Game::portal.GetHeight() * 0.5f, 0.0f));
 
-    for (int i = 0; i < Game::traps.size(); i++) {
-        renderList.push_back({ Game::traps[i].GetY(), 0, i });
-    }
-    renderList.push_back({ Game::player.GetY(), 1, -1 });
-
-    // Y座標の昇順でソート（奥から手前へ：上のオブジェクトから先に描画）
-    std::sort(renderList.begin(), renderList.end(), [](const RenderObj& a, const RenderObj& b) {
-        return a.y < b.y;
-        });
-
-    // ソート順に描画
-    for (const auto& obj : renderList)
+    // 陷阱のスクリーン座標を配列にキャッシュ
+    std::vector<VECTOR> trapScreens;
+    trapScreens.reserve(Game::traps.size());
+    for (const auto& t : Game::traps)
     {
-        // Y座標に基づいた 2.5D の奥行きスケールを計算
-        // 画面上部(Y=0)で 0.8倍、画面下部(Y=720)で 1.2倍の大きさになる
-        float depthScale = SCALE_MIN + (obj.y / Config::SCREEN_H) * (SCALE_MAX - SCALE_MIN);
-
-        if (obj.type == 0) {
-            // トラップの描画（内部で影と本体の高さを処理）
-            Game::traps[obj.index].Draw(depthScale);
-        }
-        else {
-            // プレイヤーの描画（内部で影と本体の高さを処理）
-            Game::player.Draw(Game::player.GetX(), Game::player.GetY(), depthScale);
-        }
+        trapScreens.push_back(
+            ConvWorldPosToScreenPos(VGet(t.GetX(), t.GetY(), 0.0f)));
     }
 
-    // ========================================================
-    // 照準ガイドラインの描画（2.5D 360度対応版）
-    // ========================================================
-    if (Game::player.IsAiming())
+
+    const VECTOR playerScreen =
+        ConvWorldPosToScreenPos(VGet(Game::player.GetX(),
+            Game::player.GetY(), 0.0f));
+    const VECTOR shadowScreen =
+        ConvWorldPosToScreenPos(VGet(Game::player.GetX(), 1.0f, 0.0f));
+
+   
+    // --------------------------------------------------------
+    // 3. 2D 描画へ移行
+    // --------------------------------------------------------
+    SetUseZBuffer3D(FALSE);
+
+    // --------------------------------------------------------
+    // 4. ポータル
+    // --------------------------------------------------------
     {
-        const float px = Game::player.GetX();
-        const float py = Game::player.GetY();
-        const float rad = Game::player.GetAimAngle() * (Player::PI / 180.0f);
-
-        float dx = cosf(rad);
-        float dy = sinf(rad);
-        float sx = px;
-        float sy = py;
-
-        constexpr float LEFT_BOUND = 0.0f;
-        constexpr float RIGHT_BOUND = Config::SCREEN_W;
-        constexpr float TOP_BOUND = 0.0f;
-        constexpr float BOTTOM_BOUND = Config::SCREEN_H;
-
-        // 最大4回の反射まで予測
-        for (int bounce = 0; bounce < 2; bounce++)
+        const int gw = Game::portal.GetGraphHandle();
+        if (gw != -1)
         {
-            float tX = 99999.0f;
-            float tY = 99999.0f;
-
-            if (dx > 0.001f) tX = (RIGHT_BOUND - sx) / dx;
-            else if (dx < -0.001f) tX = (LEFT_BOUND - sx) / dx;
-
-            if (dy > 0.001f) tY = (BOTTOM_BOUND - sy) / dy;
-            else if (dy < -0.001f) tY = (TOP_BOUND - sy) / dy;
-
-            float t = (tX < tY) ? tX : tY;
-            float ex = sx + dx * t;
-            float ey = sy + dy * t;
-
-            constexpr float SEG_LEN = 15.0f;
-            float totalDist = std::sqrt((ex - sx) * (ex - sx) + (ey - sy) * (ey - sy));
-
-            for (float d = 20.0f; d < totalDist; d += SEG_LEN * 2.0f)
-            {
-                float lx1 = sx + dx * d;
-                float ly1 = sy + dy * d;
-                float lx2 = sx + dx * (d + SEG_LEN);
-                float ly2 = sy + dy * (d + SEG_LEN);
-
-                DrawLineAA(lx1, ly1, lx2, ly2, Config::COL_CYAN(), 3.0f);
-            }
-
-            sx = ex;
-            sy = ey;
-
-            // 四面の壁で反射
-            if (t == tX) dx = -dx;
-            if (t == tY) dy = -dy;
+            DrawExtendGraph(
+                static_cast<int>(portalScreen.x - Game::portal.GetWidth() * 0.5f),
+                static_cast<int>(portalScreen.y - Game::portal.GetHeight() * 0.5f),
+                static_cast<int>(portalScreen.x + Game::portal.GetWidth() * 0.5f),
+                static_cast<int>(portalScreen.y + Game::portal.GetHeight() * 0.5f),
+                gw, TRUE);
         }
     }
 
+    // --------------------------------------------------------
+    // 5. 陷阱（仮の赤い柱）
+    // --------------------------------------------------------
+    for (size_t i = 0; i < Game::traps.size(); i++)
+    {
+        const VECTOR& s = trapScreens[i];
+        DrawLineAA(static_cast<float>(s.x), static_cast<float>(s.y),
+            static_cast<float>(s.x), static_cast<float>(s.y - 80.0f),
+            Config::COL_RED(), 6.0f);
+        DrawCircleAA(static_cast<float>(s.x), static_cast<float>(s.y),
+            18.0f, 16, Config::COL_RED(), TRUE);
+    }
+
+    // --------------------------------------------------------
+    // 6. プレイヤー
+    // --------------------------------------------------------
+    {
+        // 影
+        SetDrawBlendMode(DX_BLENDMODE_ALPHA, 120);
+        DrawOval(static_cast<int>(shadowScreen.x),
+            static_cast<int>(shadowScreen.y),
+            36, 12, GetColor(0, 0, 0), TRUE);
+        SetDrawBlendMode(DX_BLENDMODE_NOBLEND, 0);
+
+        // 本体：★ スケールを 1.0f ではなく Player の scale_ に合わせる
+        const float rollAngle = Game::player.GetX() * 0.02f;
+        DrawRotaGraph(
+            static_cast<int>(playerScreen.x),
+            static_cast<int>(playerScreen.y),
+            Game::player.GetScale(), // ★ これが巨大化の修正点
+            rollAngle,
+            Game::player.GetGraphHandle(),
+            TRUE);
+    }
+
+    // --------------------------------------------------------
+    // 7. HUD ・ UI
+    // --------------------------------------------------------
     Game::hud.Draw();
     UI::DrawButton(Buttons::btnPauseTop);
 
@@ -307,61 +294,76 @@ void Screens::DrawGameWorld(void)
 
 void Screens::UpdatePlaying(void)
 {
+    // ---- ポーズ ----
     if (Input::PauseTriggered()) { Game::gameState = STATE_PAUSE; return; }
 
     UI::UpdateButton(Buttons::btnPauseTop);
     if (Buttons::btnPauseTop.clicked) { Game::gameState = STATE_PAUSE; return; }
 
-    if (Game::countdownTimer > 0.0f) { Game::countdownTimer -= FRAME_TIME; return; }
+    // ---- カウントダウン ----
+    if (Game::countdownTimer > 0.0f)
+    {
+        Game::countdownTimer -= FRAME_TIME;
+        return;
+    }
 
     Game::levelTimer += FRAME_TIME;
 
-    bool spacePressed = (CheckHitKey(KEY_INPUT_SPACE) != 0);
+    // --------------------------------------------------------
+    // 入力の読み取り
+    // --------------------------------------------------------
+    const bool spacePressed = (CheckHitKey(KEY_INPUT_SPACE) != 0);
+    const bool jumpPressed = (CheckHitKey(KEY_INPUT_UP) != 0) ||
+        (CheckHitKey(KEY_INPUT_W) != 0) ||
+        ((GetMouseInput() & MOUSE_INPUT_LEFT) != 0);
 
+    // --------------------------------------------------------
+    // 時間倍率（スペースキー or HUD ボタンでバレットタイム）
+    // --------------------------------------------------------
     Game::hud.Update();
     float ts = Game::hud.GetTimeScale();
+    if (spacePressed) ts = 0.05f;
 
-    if (Game::player.IsAiming() || spacePressed) ts = 0.05f;
-
-    if (Game::player.IsAiming())
+    // --------------------------------------------------------
+    // ジャンプ処理（★ 修正：接地判定を半径で行う）
+    // --------------------------------------------------------
+    if (jumpPressed && Game::player.GetY() <= Game::player.GetRadius() + 1.0f)
     {
-        // 上下左右キーで360度全方位に照準を合わせる
-        if (CheckHitKey(KEY_INPUT_UP) || CheckHitKey(KEY_INPUT_LEFT))     Game::player.AddAimAngle(-AIM_SPEED);
-        if (CheckHitKey(KEY_INPUT_DOWN) || CheckHitKey(KEY_INPUT_RIGHT)) Game::player.AddAimAngle(AIM_SPEED);
-
-        if (spacePressed)
-        {
-            Game::player.SetAiming(false);
-            const float rad = Game::player.GetAimAngle() * (Player::PI / 180.0f);
-            Game::player.SetVelocity(cosf(rad) * Config::LAUNCH_SPEED, sinf(rad) * Config::LAUNCH_SPEED);
-        }
-    }
-    else
-    {
-        // 物理演算（台球の摩擦・壁反射・停止判定）
-        bool isDead = Game::UpdatePlayer(1.0f);
-        if (isDead)
-        {
-            Game::gameState = STATE_OVER;
-            return;
-        }
+        // 上向きの初速度を設定（X 速度は維持）
+        Game::player.SetVelocity(Game::player.GetVX(), JUMP_POWER);
     }
 
+    // --------------------------------------------------------
+    // 物理更新
+    // プレイヤーは時間減速中でも等速で走るため 1.0f を渡す
+    // --------------------------------------------------------
+    bool isDead = Game::UpdatePlayer(1.0f);
+    if (isDead)
+    {
+        Game::gameState = STATE_OVER;
+        return;
+    }
+
+    // --------------------------------------------------------
+    // カメラ・背景・罠の更新
+    // --------------------------------------------------------
     Game::UpdateCamera();
     Game::background.Update(ts, Game::cameraX);
     Game::player.Update();
 
-    for (auto& t : Game::traps) t.Update(ts);
+    for (auto& t : Game::traps)
+    {
+        t.Update(ts);
+    }
 
+    // BGM
     Game::soundManager.PlayBgm(Game::bgmGameHandle);
     Game::UpdateBgmPitch(ts);
 
-    // 当たり判定（台球の穴）
-    float cx = Game::portal.GetX();
-    float cw = Game::portal.GetWidth() * Config::PORTAL_COLLISION_SCALE;
-    float ch = Game::portal.GetHeight() * Config::PORTAL_COLLISION_SCALE;
-
-    if (Game::CheckCircleRect(Game::player.GetX(), Game::player.GetY(), Game::player.GetRadius(), cx, Game::portal.GetY(), cw, ch))
+    // --------------------------------------------------------
+    // クリア判定（ポータル X 座標に到達したらクリア）
+    // --------------------------------------------------------
+    if (Game::player.GetX() >= Game::portal.GetX())
     {
         Game::finalTime = Game::levelTimer;
         if (Game::levelTimer < Game::bestTime) Game::bestTime = Game::levelTimer;
@@ -370,15 +372,21 @@ void Screens::UpdatePlaying(void)
         if (Game::levelTimer <= Game::STAR_3_TIME) stars = 3;
         else if (Game::levelTimer <= Game::STAR_2_TIME) stars = 2;
 
-        if (stars > Config::LEVEL_STARS[Game::currentLevel]) Config::LEVEL_STARS[Game::currentLevel] = stars;
-        if (Game::currentLevel + 1 < Config::LEVEL_COUNT) Config::LEVEL_UNLOCKED[Game::currentLevel + 1] = true;
+        if (stars > Config::LEVEL_STARS[Game::currentLevel])
+            Config::LEVEL_STARS[Game::currentLevel] = stars;
+
+        if (Game::currentLevel + 1 < Config::LEVEL_COUNT)
+            Config::LEVEL_UNLOCKED[Game::currentLevel + 1] = true;
 
         Game::clearAnimTimer = 0.0f;
         Game::gameState = STATE_CLEAR;
         return;
     }
 
-    for (auto& t : Game::traps)
+    // --------------------------------------------------------
+    // ゲームオーバー判定（トラップ接触）
+    // --------------------------------------------------------
+    for (const auto& t : Game::traps)
     {
         if (t.CheckHit(Game::player.GetX(), Game::player.GetY(), Game::player.GetRadius()))
         {

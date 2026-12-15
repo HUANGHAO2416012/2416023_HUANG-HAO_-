@@ -59,7 +59,7 @@ bool Portal::Init(const char* graphPath, float x, float y, float width, float he
 // 描画
 // カメラX座標を考慮して画面上の位置を計算し、画像を描画する。
 // ============================================================
-void Portal::Draw(float cameraX)
+void Portal::Draw(float cameraX) const
 {
     // 未読み込みなら描画しない（早期リターン）
     if (graphHandle_ == -1)
