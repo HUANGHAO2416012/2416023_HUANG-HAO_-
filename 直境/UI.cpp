@@ -48,8 +48,21 @@ void UI::UpdateMouse(void)
 {
     int curr = GetMouseInput();
 
+    // 押した瞬間（前回は離していて、今は押している）
     s_mouseClicked = ((curr & MOUSE_INPUT_LEFT) != 0) &&
         ((s_prevMouse & MOUSE_INPUT_LEFT) == 0);
+
+    // DxLib のクリック履歴も確認する。
+    // 更新の間（1/60 秒）に押して離した素早いクリックは押下状態では拾えないため、
+    // 履歴に「左ボタンが押された」記録があればクリックとして扱う。
+    int button = 0, clickX = 0, clickY = 0, logType = 0;
+    while (GetMouseInputLog2(&button, &clickX, &clickY, &logType, TRUE) == 0)
+    {
+        if ((button & MOUSE_INPUT_LEFT) != 0 && logType == MOUSE_INPUT_LOG_DOWN)
+        {
+            s_mouseClicked = true;
+        }
+    }
 
     s_prevMouse = curr;
 }
@@ -112,7 +125,7 @@ void UI::UpdateButton(Button& btn)
     // クリック = マウス左クリック瞬間 or パッド A ボタン瞬間
     btn.clicked = false;
     if (mouseHovered && s_mouseClicked) btn.clicked = true;
-    if (btn.focused && Input::IsPadTriggered(PAD_INPUT_A)) btn.clicked = true;
+    if (btn.focused && Input::FocusConfirm()) btn.clicked = true;
 }
 
 // ボタン内に中央寄せでラベルを描画（内部用）
@@ -144,7 +157,7 @@ void UI::DrawButton(const Button& btn)
     {
         DrawBox(x1, y1, x2, y2, GetColor(20, 30, 40), TRUE);
         DrawBox(x1, y1, x2, y2, Config::COL_GRAY(), FALSE);
-        DrawTextInBox(btn.label, x1, y1, x2, y2, Config::COL_GRAY(), 24);
+        DrawTextInBox(btn.label, x1, y1, x2, y2, Config::COL_GRAY(), FONT_SIZE_BTN);
         return;
     }
 
@@ -189,40 +202,46 @@ void UI::DrawButton(const Button& btn)
     DrawBox(x1, y1, x2, y2, borderColor, FALSE);
 
     // ---- 四隅のテックデコレーション（装飾線）----
-    int len = 15;   // 角の線の長さ
-    int offset = 3; // 角から少し離す
+    // DrawLineAA は float 引数なので float で計算する（C4244 警告対策）
+    const float len = static_cast<float>(BTN_CORNER_LEN);       // 角の線の長さ
+    const float offset = static_cast<float>(BTN_CORNER_OFFSET); // 角から少し離す
+    const float lineW = static_cast<float>(BTN_CORNER_WIDTH);   // 線の太さ
+    const float fx1 = static_cast<float>(x1);
+    const float fy1 = static_cast<float>(y1);
+    const float fx2 = static_cast<float>(x2);
+    const float fy2 = static_cast<float>(y2);
 
     // 左上
-    DrawLineAA(x1 - offset, y1 - offset, x1 - offset + len, y1 - offset, borderColor, 2);
-    DrawLineAA(x1 - offset, y1 - offset, x1 - offset, y1 - offset + len, borderColor, 2);
+    DrawLineAA(fx1 - offset, fy1 - offset, fx1 - offset + len, fy1 - offset, borderColor, lineW);
+    DrawLineAA(fx1 - offset, fy1 - offset, fx1 - offset, fy1 - offset + len, borderColor, lineW);
     // 右上
-    DrawLineAA(x2 + offset, y1 - offset, x2 + offset - len, y1 - offset, borderColor, 2);
-    DrawLineAA(x2 + offset, y1 - offset, x2 + offset, y1 - offset + len, borderColor, 2);
+    DrawLineAA(fx2 + offset, fy1 - offset, fx2 + offset - len, fy1 - offset, borderColor, lineW);
+    DrawLineAA(fx2 + offset, fy1 - offset, fx2 + offset, fy1 - offset + len, borderColor, lineW);
     // 左下
-    DrawLineAA(x1 - offset, y2 + offset, x1 - offset + len, y2 + offset, borderColor, 2);
-    DrawLineAA(x1 - offset, y2 + offset, x1 - offset, y2 + offset - len, borderColor, 2);
+    DrawLineAA(fx1 - offset, fy2 + offset, fx1 - offset + len, fy2 + offset, borderColor, lineW);
+    DrawLineAA(fx1 - offset, fy2 + offset, fx1 - offset, fy2 + offset - len, borderColor, lineW);
     // 右下
-    DrawLineAA(x2 + offset, y2 + offset, x2 + offset - len, y2 + offset, borderColor, 2);
-    DrawLineAA(x2 + offset, y2 + offset, x2 + offset, y2 + offset - len, borderColor, 2);
+    DrawLineAA(fx2 + offset, fy2 + offset, fx2 + offset - len, fy2 + offset, borderColor, lineW);
+    DrawLineAA(fx2 + offset, fy2 + offset, fx2 + offset, fy2 + offset - len, borderColor, lineW);
 
     // ---- スタイル別の描画（塗りつぶしボタンなど） ----
     if (btn.style == ButtonStyle::BTN_FILLED)
     {
         // 塗りつぶしボタン（強調用）は常に明るく
         DrawBox(x1, y1, x2, y2, Config::COL_CYAN(), TRUE);
-        DrawTextInBox(btn.label, x1, y1, x2, y2, Config::COL_BG(), 24);
+        DrawTextInBox(btn.label, x1, y1, x2, y2, Config::COL_BG(), FONT_SIZE_BTN);
     }
     else if (btn.style == ButtonStyle::BTN_DANGER || btn.style == ButtonStyle::BTN_DANGER_OUT)
     {
         // 危険ボタン（赤系）
         unsigned int dangerColor = isHighlighted ? Config::COL_RED() : GetColor(120, 40, 50);
         DrawBox(x1, y1, x2, y2, dangerColor, FALSE);
-        DrawTextInBox(btn.label, x1, y1, x2, y2, isHighlighted ? Config::COL_WHITE() : dangerColor, 24);
+        DrawTextInBox(btn.label, x1, y1, x2, y2, isHighlighted ? Config::COL_WHITE() : dangerColor, FONT_SIZE_BTN);
     }
     else
     {
         // 通常のアウトラインボタン
-        DrawTextInBox(btn.label, x1, y1, x2, y2, textColor, 24);
+        DrawTextInBox(btn.label, x1, y1, x2, y2, textColor, FONT_SIZE_BTN);
     }
 }
 
@@ -443,4 +462,114 @@ void UI::DrawTechLines(void)
     }
 
     SetDrawBlendMode(DX_BLENDMODE_NOBLEND, 0);
+}
+
+// ============================================================
+// 文字（左上指定）
+// ============================================================
+void UI::DrawTextAt(int x, int y, const char* text, unsigned int color, int size)
+{
+    DrawStringToHandle(x, y, text, color, GetFontHandle(size));
+}
+
+int UI::GetTextWidth(const char* text, int size)
+{
+    return GetDrawStringWidthToHandle(text, -1, GetFontHandle(size));
+}
+
+// ============================================================
+// グリッチ文字（タイトル用）
+// 普段はシアンに光る文字。約 3 秒ごとに 0.2 秒ほど、
+// マゼンタとシアンの色ずれ・横ずれの帯が入る。
+// ============================================================
+void UI::DrawGlitchTitle(const char* text, int y, int size, float time)
+{
+    const int handle = GetFontHandle(size);
+    const int w = GetDrawStringWidthToHandle(text, -1, handle);
+    const int x = static_cast<int>(Config::SCREEN_W * 0.5f) - w / 2;
+
+    const float cycle = fmodf(time, 3.2f);
+    const bool glitching = cycle > 3.0f;
+    const int shift = glitching ? 4 + GetRand(8) : 2;
+
+    // 色ずれ（加算合成で重ねる）
+    SetDrawBlendMode(DX_BLENDMODE_ADD, glitching ? 200 : 90);
+    DrawStringToHandle(x - shift, y, text, Config::COL_MAGENTA(), handle);
+    DrawStringToHandle(x + shift, y, text, Config::COL_CYAN(), handle);
+    SetDrawBlendMode(DX_BLENDMODE_NOBLEND, 0);
+
+    // 本体（発光）
+    DrawGlowText(text, x, y, Config::COL_CYAN(), size);
+
+    // グリッチ中は横に切れた帯を描く
+    if (glitching)
+    {
+        for (int i = 0; i < 4; i++)
+        {
+            const int by = y + GetRand(size);
+            const int bh = 2 + GetRand(6);
+            const int bx = x - 20 + GetRand(40);
+            SetDrawBlendMode(DX_BLENDMODE_ADD, 160);
+            DrawBox(bx, by, bx + w, by + bh, (i % 2 == 0) ? Config::COL_MAGENTA() : Config::COL_CYAN(), TRUE);
+        }
+        SetDrawBlendMode(DX_BLENDMODE_NOBLEND, 0);
+    }
+}
+
+// ============================================================
+// ✓ / ✕ アイコン
+// ============================================================
+void UI::DrawCheck(int cx, int cy, int size, unsigned int color)
+{
+    const float s = static_cast<float>(size);
+    const float fx = static_cast<float>(cx);
+    const float fy = static_cast<float>(cy);
+    const float thick = static_cast<float>(STAR_LINE_WIDTH + 1);
+    DrawLineAA(fx - s * 0.5f, fy, fx - s * 0.15f, fy + s * 0.4f, color, thick);
+    DrawLineAA(fx - s * 0.15f, fy + s * 0.4f, fx + s * 0.55f, fy - s * 0.45f, color, thick);
+}
+
+void UI::DrawCross(int cx, int cy, int size, unsigned int color)
+{
+    const float h = static_cast<float>(size) * 0.42f;
+    const float fx = static_cast<float>(cx);
+    const float fy = static_cast<float>(cy);
+    const float thick = static_cast<float>(STAR_LINE_WIDTH + 1);
+    DrawLineAA(fx - h, fy - h, fx + h, fy + h, color, thick);
+    DrawLineAA(fx - h, fy + h, fx + h, fy - h, color, thick);
+}
+
+// ============================================================
+// サイバー風パネル
+// ============================================================
+void UI::DrawPanel(int x1, int y1, int x2, int y2, unsigned int accent)
+{
+    const int cut = static_cast<int>(12 * Config::UI_SCALE); // 角を落とす大きさ
+    const float fx1 = static_cast<float>(x1);
+    const float fy1 = static_cast<float>(y1);
+    const float fx2 = static_cast<float>(x2);
+    const float fy2 = static_cast<float>(y2);
+    const float fc = static_cast<float>(cut);
+
+    // 半透明の背景（左上と右下の角を落とした六角形を三角形で塗る）
+    SetDrawBlendMode(DX_BLENDMODE_ALPHA, 190);
+    const unsigned int bg = Config::COL_PANEL();
+    DrawBox(x1 + cut, y1, x2, y2 - cut, bg, TRUE);
+    DrawBox(x1, y1 + cut, x1 + cut, y2, bg, TRUE);
+    DrawBox(x1 + cut, y2 - cut, x2 - cut, y2, bg, TRUE);
+    DrawTriangleAA(fx1, fy1 + fc, fx1 + fc, fy1, fx1 + fc, fy1 + fc, bg, TRUE);
+    DrawTriangleAA(fx2 - fc, fy2, fx2, fy2 - fc, fx2 - fc, fy2 - fc, bg, TRUE);
+    SetDrawBlendMode(DX_BLENDMODE_NOBLEND, 0);
+
+    // 枠
+    const float t = static_cast<float>(BTN_CORNER_WIDTH);
+    DrawLineAA(fx1 + fc, fy1, fx2, fy1, accent, t);
+    DrawLineAA(fx2, fy1, fx2, fy2 - fc, accent, t);
+    DrawLineAA(fx2, fy2 - fc, fx2 - fc, fy2, accent, t);
+    DrawLineAA(fx2 - fc, fy2, fx1, fy2, accent, t);
+    DrawLineAA(fx1, fy2, fx1, fy1 + fc, accent, t);
+    DrawLineAA(fx1, fy1 + fc, fx1 + fc, fy1, accent, t);
+
+    // 左上の差し色（マゼンタ）
+    DrawLineAA(fx1 + fc + 4.0f, fy1 - 4.0f, fx1 + fc * 4.0f, fy1 - 4.0f, Config::COL_MAGENTA(), t);
 }

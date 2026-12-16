@@ -2,7 +2,7 @@
 
 // ============================================================
 // Game クラスの静的メンバ変数の実体定義
-// 
+//
 // ※ C++のルール上、静的メンバ変数はヘッダファイル(.h)で宣言し、
 //    ただ1つのソースファイル(.cpp)で実体を定義する必要があります。
 //    （ゲームのロジックとデータ定義を分離するため、このファイルに切り出しました）
@@ -11,80 +11,49 @@
 // ============================================================
 // ゲームオブジェクト
 // ============================================================
-
-// プレイヤー（ボール）
-Player            Game::player;
-
-// ゴールポータル
-Portal            Game::portal;
-
-// 罠（トラップ）の動的配列
-std::vector<Trap> Game::traps;
-
-// 背景
-Background        Game::background;
-
-// HUD（時間減速ゲージなど）
-Hud               Game::hud;
-
-// ============================================================
-// カメラ
-// ============================================================
-
-// 横スクロール用のカメラX座標
-float Game::cameraX = 0.0f;
+Player            Game::player;   // プレイヤー（ガラスの球）
+Portal            Game::portal;   // ゴールゲート
+std::vector<Trap> Game::traps;    // 罠（トラップ）の動的配列
+Hud               Game::hud;      // 時間減速と画面表示
 
 // ============================================================
 // ゲーム状態
 // ============================================================
-
-// 現在の画面状態（初期値はタイトル画面）
-GameState Game::gameState = STATE_TITLE;
-
-// 現在選択されているレベル番号（0始まり）
-int       Game::currentLevel = 0;
-
-// ゲーム終了フラグ
-bool      Game::quitGame = false;
+GameState Game::gameState = STATE_TITLE; // 現在の画面状態（初期値はタイトル画面）
+int       Game::currentLevel = 0;        // 現在選択されているレベル番号（0始まり）
+bool      Game::quitGame = false;        // ゲーム終了フラグ
+float     Game::worldTime = 0.0f;        // 演出用の経過時間
 
 // ============================================================
-// スコア・タイム
+// ステージ中の記録
 // ============================================================
-
-//// 今回のスコア（初期値は0）
-//int   Game::currentScore = 0;
-//
-//// ベストスコア（定数 INIT_BEST_SCORE で初期化）
-//int   Game::bestScore = Game::INIT_BEST_SCORE;
-
-// レベルの経過時間（秒）
 float Game::levelTimer = 0.0f;
-
-// クリア時の最終タイム
-float Game::finalTime = 0.0f;
-
-// ベストタイム（定数 INIT_BEST_TIME で初期化）
-float Game::bestTime = Game::INIT_BEST_TIME;
-
-// ============================================================
-// カウントダウン・アニメーション
-// ============================================================
-
-// 開始前のカウントダウン残り秒数
+int   Game::jumpCount = 0;
 float Game::countdownTimer = 0.0f;
+float Game::deathTimer = 0.0f;
+Game::DeathCause Game::deathCause = Game::DEATH_NONE;
 
-// クリア画面の星アニメーション用タイマー
+// ============================================================
+// クリア結果
+// ============================================================
+float Game::finalTime = 0.0f;
+float Game::finalSlowUsed = 0.0f;
+int   Game::finalJumps = 0;
+int   Game::finalStars = 0;
+bool  Game::newBest = false;
 float Game::clearAnimTimer = 0.0f;
 
 // ============================================================
 // BGM（サウンド管理）
 // ============================================================
+SoundManager Game::soundManager;    // サウンド管理マネージャー
+int Game::bgmMenuHandle = -1;       // メニュー画面のBGMハンドル（-1 = 未読み込み）
+int Game::bgmGameHandle = -1;       // ゲーム中のBGMハンドル（-1 = 未読み込み）
 
-// サウンド管理マネージャー
-SoundManager Game::soundManager;
-
-// メニュー画面のBGMハンドル（-1 = 未読み込み）
-int Game::bgmMenuHandle = -1;
-
-// ゲーム中のBGMハンドル（-1 = 未読み込み）
-int Game::bgmGameHandle = -1;
+// ============================================================
+// ジャンプの内部状態
+// ============================================================
+bool Game::s_grounded = true;
+int  Game::s_coyoteTimer = 0;
+int  Game::s_jumpBuffer = 0;
+bool Game::s_canCutJump = false;

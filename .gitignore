@@ -5,3 +5,4 @@ Release/
 *.ipch 
 *.pdb 
 *.exe 
+save.dat

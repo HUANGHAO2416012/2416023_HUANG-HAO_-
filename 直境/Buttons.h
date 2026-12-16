@@ -16,47 +16,47 @@ class Buttons
 public:
 
     // ---- 定数：ボタンの基本サイズ ----
-    static constexpr float BTN_WIDTH = 360.0f; // 標準ボタンの幅
-    static constexpr float BTN_HEIGHT = 68.0f;  // 標準ボタンの高さ
+    static constexpr float BTN_WIDTH = 360.0f * Config::UI_SCALE; // 標準ボタンの幅
+    static constexpr float BTN_HEIGHT = 68.0f * Config::UI_SCALE;  // 標準ボタンの高さ
 
     // ---- 定数：メインメニュー ----
-    static constexpr float MAIN_MENU_START_Y = 320.0f; // メニュー開始Y
-    static constexpr float MAIN_MENU_GAP_Y = 85.0f;  // メニュー行間
+    static constexpr float MAIN_MENU_START_Y = 320.0f * Config::UI_SCALE; // メニュー開始Y
+    static constexpr float MAIN_MENU_GAP_Y = 85.0f * Config::UI_SCALE;  // メニュー行間
 
     // ---- 定数：終了確認ダイアログ ----
-    static constexpr float DIALOG_BTN_WIDTH = 160.0f; // ダイアログボタン幅
-    static constexpr float DIALOG_BTN_HEIGHT = 60.0f;  // ダイアログボタン高さ
-    static constexpr float DIALOG_BTN_OFFSET = 20.0f;  // 中央からの左右オフセット
-    static constexpr float DIALOG_BTN_Y = 400.0f; // ダイアログボタンY座標
+    static constexpr float DIALOG_BTN_WIDTH = 160.0f * Config::UI_SCALE; // ダイアログボタン幅
+    static constexpr float DIALOG_BTN_HEIGHT = 60.0f * Config::UI_SCALE;  // ダイアログボタン高さ
+    static constexpr float DIALOG_BTN_OFFSET = 20.0f * Config::UI_SCALE;  // 中央からの左右オフセット
+    static constexpr float DIALOG_BTN_Y = 400.0f * Config::UI_SCALE; // ダイアログボタンY座標
 
     // ---- 定数：レベル選択グリッド ----
     static constexpr int   GRID_COLS = 3;       // グリッドの列数
-    static constexpr float GRID_START_X = 325.0f;  // グリッド開始X
-    static constexpr float GRID_START_Y = 200.0f;  // グリッド開始Y
-    static constexpr float CELL_WIDTH = 170.0f;  // セル幅
-    static constexpr float CELL_HEIGHT = 130.0f;  // セル高さ
-    static constexpr float CELL_GAP_X = 60.0f;   // セル間隔X
-    static constexpr float CELL_GAP_Y = 25.0f;   // セル間隔Y
+    static constexpr float GRID_START_X = 325.0f * Config::UI_SCALE;  // グリッド開始X
+    static constexpr float GRID_START_Y = 150.0f * Config::UI_SCALE;  // グリッド開始Y
+    static constexpr float CELL_WIDTH = 170.0f * Config::UI_SCALE;  // セル幅
+    static constexpr float CELL_HEIGHT = 110.0f * Config::UI_SCALE;  // セル高さ
+    static constexpr float CELL_GAP_X = 60.0f * Config::UI_SCALE;   // セル間隔X
+    static constexpr float CELL_GAP_Y = 25.0f * Config::UI_SCALE;   // セル間隔Y
 
     // ---- 定数：戻るボタン ----
-    static constexpr float BACK_BTN_X = 40.0f; // 戻るボタンX
-    static constexpr float BACK_BTN_Y = 20.0f; // 戻るボタンY
-    static constexpr float BACK_BTN_SIZE = 60.0f; // 戻るボタンサイズ
+    static constexpr float BACK_BTN_X = 40.0f * Config::UI_SCALE; // 戻るボタンX
+    static constexpr float BACK_BTN_Y = 20.0f * Config::UI_SCALE; // 戻るボタンY
+    static constexpr float BACK_BTN_SIZE = 60.0f * Config::UI_SCALE; // 戻るボタンサイズ
 
     // ---- 定数：ゲーム中のポーズボタン ----
-    static constexpr float PAUSE_BTN_X = -140.0f; // 画面右端からのオフセット
-    static constexpr float PAUSE_BTN_Y = 20.0f;   // ポーズボタンY
-    static constexpr float PAUSE_BTN_WIDTH = 120.0f;  // ポーズボタン幅
-    static constexpr float PAUSE_BTN_HEIGHT = 50.0f;   // ポーズボタン高さ
+    static constexpr float PAUSE_BTN_X = 20.0f * Config::UI_SCALE;   // 画面右端からの余白（負の値だと画面外に出てしまう）
+    static constexpr float PAUSE_BTN_Y = 20.0f * Config::UI_SCALE;   // ポーズボタンY
+    static constexpr float PAUSE_BTN_WIDTH = 120.0f * Config::UI_SCALE;  // ポーズボタン幅
+    static constexpr float PAUSE_BTN_HEIGHT = 50.0f * Config::UI_SCALE;   // ポーズボタン高さ
 
     // ---- 定数：ポーズメニュー ----
-    static constexpr float PAUSE_MENU_START_Y = 260.0f; // ポーズメニュー開始Y
-    static constexpr float PAUSE_MENU_GAP_Y = 90.0f;  // ポーズメニュー行間
+    static constexpr float PAUSE_MENU_START_Y = 260.0f * Config::UI_SCALE; // ポーズメニュー開始Y
+    static constexpr float PAUSE_MENU_GAP_Y = 90.0f * Config::UI_SCALE;  // ポーズメニュー行間
 
     // ---- 定数：クリア・ゲームオーバー画面 ----
-    static constexpr float RESULT_BTN_WIDTH = 220.0f; // リザルトボタン幅
-    static constexpr float RESULT_BTN_Y = 540.0f; // リザルトボタンY
-    static constexpr float RESULT_BTN_OFFSET = 20.0f;  // 中央からの左右オフセット
+    static constexpr float RESULT_BTN_WIDTH = 220.0f * Config::UI_SCALE; // リザルトボタン幅
+    static constexpr float RESULT_BTN_Y = 540.0f * Config::UI_SCALE; // リザルトボタンY
+    static constexpr float RESULT_BTN_OFFSET = 20.0f * Config::UI_SCALE;  // 中央からの左右オフセット
 
     // ---- ボタン実体（メインメニュー）----
     static Button btnStart;       // ゲーム開始

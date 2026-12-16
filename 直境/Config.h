@@ -9,44 +9,56 @@ enum GameState
 {
     STATE_TITLE = 0,    // メインメニュー
     STATE_LEVEL_SELECT, // レベル選択
-    STATE_PLAY,         // ゲーム中
+    STATE_PLAY,         // ゲーム中（カウントダウン・死亡演出を含む）
     STATE_PAUSE,        // ポーズ
     STATE_CLEAR,        // クリア
     STATE_OVER          // ゲームオーバー
 };
+
 // ============================================================
 // 罠の種類の列挙型
 // ============================================================
 enum TrapType
 {
-    TRAP_ROTATE = 0,   // 回転する双ハンマー（旧）
-    TRAP_VERTICAL = 1, // 上下に移動するレーザー（旧）
-    TRAP_PENDULUM = 2  // 地獄の振り子ハンマー
+    TRAP_SWEEPER = 0,  // 床すれすれを水平に回転するバー（ジャンプで越える）
+    TRAP_LASER = 1,    // 上下に動くレーザーゲート（下をくぐるか、上を跳び越える）
+    TRAP_PENDULUM = 2, // コースを左右に横切る振り子
+    TRAP_GAP = 3       // 床の穴（落ちるとミス）
 };
 
 // ============================================================
 // 罠1つ分のデータ構造
+//
+// 【TRAP_PENDULUM】 y = 支点の高さ, p1 = 腕の長さ, p2 = 角速度, p3 = 球の半径
+// 【TRAP_LASER】    y = 中心の高さ, p1 = (未使用), p2 = 角速度, p3 = 上下の振れ幅
+// 【TRAP_SWEEPER】  y = バーの高さ, p1 = バーの長さ, p2 = 角速度（負で逆回転）, p3 = (未使用)
+// 【TRAP_GAP】      x = 穴の開始位置, p1 = 穴の長さ（y, p2, p3 は未使用）
+//
+// phase = 動きの初期位相（ラジアン）。同じ罠でもタイミングをずらせる
 // ============================================================
 struct TrapData
 {
-    int   type;   // 罠のタイプ
-    float x, y;   // 中心座標
+    int   type;   // 罠のタイプ（TrapType）
+    float x, y;   // 位置
     float p1, p2; // パラメータ1，パラメータ2
     float p3;     // パラメータ3
+    float phase;  // 初期位相
 };
 
 // ============================================================
 // ステージ1つ分のデータ構造
+// スタート地点は常に X = 0。ゴールゲートまで自動で走る。
 // ============================================================
-constexpr int MAX_TRAPS = 10; // 1つのステージに最大10個の罠を設置できます
+constexpr int MAX_TRAPS = 16; // 1つのステージに置ける罠の最大数
 
 struct LevelData
 {
-    float playerX, playerY;                     // プレイヤー初期位置
-    float portalX, portalY, portalW, portalH;   // ポータル位置とサイズ
-
-    TrapData traps[MAX_TRAPS];                  // 罠の配列
-    int      trapCount;                         // そのステージで実際に使用される罠の数
+    const char* name;      // ステージ名（レベル選択画面などに表示）
+    float    portalX;      // ゴールゲートの X 座標
+    float    parSlow;      // ★条件1：時間減速の使用時間（秒）がこれ以下
+    int      parJumps;     // ★条件2：ジャンプ回数がこれ以下
+    TrapData traps[MAX_TRAPS];
+    int      trapCount;    // 実際に使用する罠の数
 };
 
 // ============================================================
@@ -59,61 +71,59 @@ public:
 
     // ---- 定数：画面サイズ ----
     static constexpr float SCREEN_W = 1920.0f; // 画面幅
-    static constexpr float SCREEN_H = 1080.0f;  // 画面高さ
+    static constexpr float SCREEN_H = 1080.0f; // 画面高さ
 
-    // ---- 定数：プレイヤー ----
-    static constexpr float PLAYER_SPEED = 2.0f; // 自動前進速度（timeScale の影響なし）
-
-    // ---- 定数：背景 ----
-    static constexpr float BG_SCROLL_SPEED = 1.0f; // 背景のスクロール速度
+    // ---- 定数：UI の拡大率 ----
+    // UI のレイアウト（ボタン位置・文字サイズなど）は 1280x720 を基準に設計されている。
+    // 実際の画面サイズに合わせて全体を同じ比率で拡大する（1080p なら 1.5 倍）。
+    static constexpr float UI_SCALE = SCREEN_H / 720.0f;
 
     // ---- 定数：時間倍率 ----
     static constexpr float NORMAL_TIME_SCALE = 1.0f;  // 通常時
-    static constexpr float SLOW_TIME_SCALE = 0.3f;  // スロー時
-    static constexpr float TIME_SCALE_LERP = 0.15f; // なめらかに変化させる係数
+    static constexpr float SLOW_TIME_SCALE = 0.3f;    // スロー時
+    static constexpr float TIME_SCALE_LERP = 0.15f;   // なめらかに変化させる係数
 
-    // ---- 定数：時間減速ボタン ----
-    static constexpr int BUTTON_X1 = 20;
-    static constexpr int BUTTON_Y1 = 600;
-    static constexpr int BUTTON_X2 = 220;
-    static constexpr int BUTTON_Y2 = 680;
+    // ---- 定数：時間減速エネルギー（秒） ----
+    static constexpr float SLOW_ENERGY_MAX = 3.0f;      // 満タン時に連続で使える秒数
+    static constexpr float SLOW_ENERGY_RECHARGE = 0.4f; // 使っていない時に 1 秒で回復する量
+    static constexpr float SLOW_ENERGY_MIN_START = 0.3f;// 空から再び使えるようになる量
 
-    // ---- 定数：ポータル当たり判定 ----
-    static constexpr float PORTAL_COLLISION_SCALE = 0.8f;  // 表示サイズに対する比率
-    static constexpr float COLLISION_OFFSET_X = 40.0f; // 表示位置から右へずらす量
+    // ---- 定数：時間減速ボタン（画面左下） ----
+    // （720p 基準の座標を UI_SCALE で拡大）
+    static constexpr int BUTTON_X1 = static_cast<int>(20 * UI_SCALE);
+    static constexpr int BUTTON_Y1 = static_cast<int>(600 * UI_SCALE);
+    static constexpr int BUTTON_X2 = static_cast<int>(260 * UI_SCALE);
+    static constexpr int BUTTON_Y2 = static_cast<int>(690 * UI_SCALE);
 
     // ---- 定数：レベル ----
     static constexpr int LEVEL_COUNT = 9; // ステージ総数
 
+    // 開発・テスト用：true にすると全ステージを最初から選べる
+    static constexpr bool UNLOCK_ALL_LEVELS = false;
+
+    // ---- 定数：セーブファイル ----
+    static constexpr const char* SAVE_FILE = "save.dat";
+
     // ============================================================
-    // カラーパネル（ネオン風）
+    // カラーパレット（サイバーパンク・ネオン）
     // GetColor は実行時関数のため constexpr にはできません
     // ============================================================
-    static unsigned int COL_BG()       noexcept { return GetColor(10, 21, 37); }
-    static unsigned int COL_PANEL()    noexcept { return GetColor(16, 35, 61); }
+    static unsigned int COL_BG()       noexcept { return GetColor(10, 8, 24); }
+    static unsigned int COL_PANEL()    noexcept { return GetColor(20, 14, 44); }
     static unsigned int COL_CYAN()     noexcept { return GetColor(0, 229, 255); }
     static unsigned int COL_CYAN_DIM() noexcept { return GetColor(0, 120, 150); }
+    static unsigned int COL_MAGENTA()  noexcept { return GetColor(255, 43, 214); }
+    static unsigned int COL_YELLOW()   noexcept { return GetColor(255, 214, 60); }
+    static unsigned int COL_GREEN()    noexcept { return GetColor(90, 255, 160); }
     static unsigned int COL_WHITE()    noexcept { return GetColor(255, 255, 255); }
-    static unsigned int COL_GRAY()     noexcept { return GetColor(136, 153, 170); }
+    static unsigned int COL_GRAY()     noexcept { return GetColor(136, 140, 170); }
     static unsigned int COL_RED()      noexcept { return GetColor(255, 43, 74); }
-    static unsigned int COL_STAR_OFF() noexcept { return GetColor(68, 85, 102); }
+    static unsigned int COL_STAR_OFF() noexcept { return GetColor(68, 60, 102); }
 
     // ============================================================
     // グローバルステージデータ
     // ============================================================
-    static LevelData LEVELS[LEVEL_COUNT];      // 各ステージの初期化データ
+    static LevelData LEVELS[LEVEL_COUNT];         // 各ステージの初期化データ
     static bool      LEVEL_UNLOCKED[LEVEL_COUNT]; // 解放状況フラグ
     static int       LEVEL_STARS[LEVEL_COUNT];    // ステージごとの獲得スター数
-
-    // ---- 弾球物理演算用の定数 ----
-    static constexpr float GRAVITY = 0.8f;          // 重力（小さめに設定し、ボールが高く跳ねるようにする）
-    static constexpr float BOUNCE_FACTOR = 0.95f;    // 反発係数（高めに設定し、エネルギー損失を減らす）
-    static constexpr float LAUNCH_SPEED = 18.0f;     // 初速度（高めに設定し、より高く飛べるようにする）
-
-    // ============================================================
-    // ★ 追加：3D コース（跑酷用）の描画
-    // プレイヤーのX座標を基準に、前後の床タイルと左右の柵を描画する
-    // ============================================================
-    static void Draw3DTrack(float playerX);
-
 };

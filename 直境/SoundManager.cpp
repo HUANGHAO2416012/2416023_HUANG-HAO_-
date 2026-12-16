@@ -1,45 +1,79 @@
 ﻿#include "SoundManager.h"
-#include "config.h"
 
-// コンストラクタ：メンバ変数の初期化
+// ============================================================
+// 効果音のファイル名（SeId の順番と合わせる）
+// ============================================================
+namespace {
+    const char* const SE_FILES[SE_NUM] = {
+        "Data/Sound/jump.wav",
+        "Data/Sound/land.wav",
+        "Data/Sound/death.wav",
+        "Data/Sound/clear.wav",
+        "Data/Sound/slow_on.wav",
+        "Data/Sound/slow_off.wav",
+        "Data/Sound/select.wav",
+        "Data/Sound/confirm.wav",
+        "Data/Sound/count.wav",
+        "Data/Sound/go.wav",
+    };
+}
+
 SoundManager::SoundManager()
     : currentBgmHandle_(-1)
-    , currentFreq_(0) // ★ 追加：初期化
+    , baseFreq_(DEFAULT_FREQUENCY)
+    , currentFreq_(0)
 {
+    for (int i = 0; i < SE_NUM; i++)
+    {
+        seHandles_[i] = -1;
+    }
 }
 
 SoundManager::~SoundManager()
 {
-    StopBgm();
+    // DxLib_End で全サウンドが解放されるため、ここでは何もしない
+    // （静的オブジェクトのデストラクタは DxLib_End より後に呼ばれる）
 }
 
 bool SoundManager::Init()
 {
-    // 必要に応じて初期化処理（現状は外部からハンドルを渡すため空）
-    return true;
+    bool ok = true;
+    for (int i = 0; i < SE_NUM; i++)
+    {
+        seHandles_[i] = LoadSoundMem(SE_FILES[i]);
+        if (seHandles_[i] == -1)
+        {
+            ok = false; // 足りない効果音は鳴らないだけで、ゲームは続けられる
+        }
+        else
+        {
+            ChangeVolumeSoundMem(SE_VOLUME, seHandles_[i]);
+        }
+    }
+    return ok;
 }
 
+// ============================================================
+// BGM
+// ============================================================
 void SoundManager::PlayBgm(int handle)
 {
-    // 無効なハンドル、または既に同じBGMが再生中の場合はスキップ
     if (handle == -1 || handle == currentBgmHandle_)
     {
         return;
     }
 
     StopBgm(); // 既存のBGMを止める
-
     currentBgmHandle_ = handle;
 
-    // 音量の設定
-    ChangeVolumeSoundMem(DEFAULT_VOLUME, currentBgmHandle_);
+    ChangeVolumeSoundMem(BGM_VOLUME, currentBgmHandle_);
 
-    // ピッチ（周波数）を通常の基準値に戻す
-    int normalFreq = static_cast<int>(BASE_FREQUENCY * NORMAL_PITCH);
-    SetFrequencySoundMem(normalFreq, currentBgmHandle_);
-    currentFreq_ = normalFreq; // 記憶を更新
+    // ファイル本来の周波数を基準にする（44.1kHz 以外の音源でも音程が狂わないように）
+    ResetFrequencySoundMem(currentBgmHandle_);
+    baseFreq_ = GetFrequencySoundMem(currentBgmHandle_);
+    if (baseFreq_ <= 0) baseFreq_ = DEFAULT_FREQUENCY;
+    currentFreq_ = baseFreq_;
 
-    // ★ これが抜けていました！ループ再生を開始する
     PlaySoundMem(currentBgmHandle_, DX_PLAYTYPE_LOOP);
 }
 
@@ -56,16 +90,23 @@ void SoundManager::SetBgmPitch(float pitch)
 {
     if (currentBgmHandle_ == -1) return;
 
-    // 目標とする周波数を計算
-    int targetFreq = static_cast<int>(BASE_FREQUENCY * pitch);
-
-    // ★ 修正：前回と同じ周波数なら、APIを呼ばずにスキップする（防振・最適化）
+    const int targetFreq = static_cast<int>(baseFreq_ * pitch);
     if (targetFreq == currentFreq_)
     {
         return;
     }
-
-    // 周波数を変更し、記憶する
     SetFrequencySoundMem(targetFreq, currentBgmHandle_);
     currentFreq_ = targetFreq;
+}
+
+// ============================================================
+// 効果音（同じ音が鳴っていても、最初から鳴らし直す）
+// ============================================================
+void SoundManager::PlaySe(SeId id)
+{
+    if (id < 0 || id >= SE_NUM || seHandles_[id] == -1)
+    {
+        return;
+    }
+    PlaySoundMem(seHandles_[id], DX_PLAYTYPE_BACK, TRUE);
 }

@@ -145,9 +145,10 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClInclude Include="Background.h" />
     <ClInclude Include="Buttons.h" />
+    <ClInclude Include="CatBall.h" />
     <ClInclude Include="Config.h" />
+    <ClInclude Include="Effects.h" />
     <ClInclude Include="Game.h" />
     <ClInclude Include="Hud.h" />
     <ClInclude Include="Input.h" />
@@ -155,13 +156,15 @@
     <ClInclude Include="Portal.h" />
     <ClInclude Include="Screens.h" />
     <ClInclude Include="SoundManager.h" />
+    <ClInclude Include="Stage.h" />
     <ClInclude Include="Trap.h" />
     <ClInclude Include="UI.h" />
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="Background.cpp" />
     <ClCompile Include="Buttons.cpp" />
+    <ClCompile Include="CatBall.cpp" />
     <ClCompile Include="Config.cpp" />
+    <ClCompile Include="Effects.cpp" />
     <ClCompile Include="Game.cpp" />
     <ClCompile Include="GameStaticData.cpp" />
     <ClCompile Include="Hud.cpp" />
@@ -171,6 +174,7 @@
     <ClCompile Include="Portal.cpp" />
     <ClCompile Include="Screens.cpp" />
     <ClCompile Include="SoundManager.cpp" />
+    <ClCompile Include="Stage.cpp" />
     <ClCompile Include="Trap.cpp" />
     <ClCompile Include="UI.cpp" />
   </ItemGroup>

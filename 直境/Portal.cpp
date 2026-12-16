@@ -1,82 +1,69 @@
 ﻿#include "Portal.h"
+#include "Effects.h"
+#include <cmath>
 
 // ============================================================
-// コンストラクタ
-// 全メンバを明示的に初期化する。
+// 内部定数
 // ============================================================
-Portal::Portal(void)
-    : graphHandle_(-1)                         // 画像ハンドル（-1 = 未読み込み）
-    , x_(0.0f)                                 // ワールドX座標
-    , y_(0.0f)                                 // ワールドY座標
-    , width_(DEFAULT_PORTAL_WIDTH)             // 幅（デフォルト値）
-    , height_(DEFAULT_PORTAL_HEIGHT)           // 高さ（デフォルト値）
-{
+namespace {
+    constexpr int   RING_POINTS = 28;    // 光の輪を構成する光の数
+    constexpr float RING_SPIN = 1.6f;    // 光の輪の回転速度（ラジアン/秒）
+    constexpr float PILLAR_HALF = 18.0f; // 柱の太さの半分
 }
 
 // ============================================================
-// デストラクタ
-// 画像ハンドルを解放する。
+// 不透明部分：2 本の柱と上の梁
 // ============================================================
-Portal::~Portal(void)
+void Portal::DrawSolid(float time) const
 {
-    if (graphHandle_ != -1)
+    const unsigned int body = GetColor(30, 24, 64);
+    const unsigned int spec = GetColor(80, 60, 160);
+
+    for (int side = -1; side <= 1; side += 2)
     {
-        DeleteGraph(graphHandle_);
+        const float z = side * PILLAR_Z;
+        DrawCube3D(VGet(x_ - PILLAR_HALF, 0.0f, z - PILLAR_HALF),
+            VGet(x_ + PILLAR_HALF, HEIGHT, z + PILLAR_HALF), body, spec, TRUE);
     }
+    DrawCube3D(VGet(x_ - PILLAR_HALF, HEIGHT, -PILLAR_Z - PILLAR_HALF),
+        VGet(x_ + PILLAR_HALF, HEIGHT + 30.0f, PILLAR_Z + PILLAR_HALF), body, spec, TRUE);
+
+    // 柱の内側のネオン線
+    SetUseLighting(FALSE);
+    for (int side = -1; side <= 1; side += 2)
+    {
+        const float z = side * (PILLAR_Z - PILLAR_HALF - 1.0f);
+        DrawLine3D(VGet(x_, 0.0f, z), VGet(x_, HEIGHT, z), GetColor(0, 229, 255));
+    }
+    SetUseLighting(TRUE);
+    (void)time;
 }
 
 // ============================================================
-// 初期化
-// 画像を読み込み、座標・サイズを設定する。
+// 発光部分：回転する楕円の光の輪 + 中心の光 + 柱のネオン
 // ============================================================
-bool Portal::Init(const char* graphPath, float x, float y, float width, float height)
+void Portal::DrawGlow(float time) const
 {
-    // 既に画像を読み込んでいる場合は一度解放する
-    // （Init を複数回呼ばれた場合のメモリリーク防止）
-    if (graphHandle_ != -1)
+    // 中心の大きな光（脈打つ）
+    const float pulse = 0.8f + 0.2f * sinf(time * 4.0f);
+    Effects::Glow(VGet(x_, RING_CENTER_Y, 0.0f), 420.0f * pulse, 120, 40, 255, 120);
+    Effects::Glow(VGet(x_, RING_CENTER_Y, 0.0f), 180.0f, 200, 220, 255, 140);
+
+    // 回転する光の輪（シアンとマゼンタが交互）
+    for (int i = 0; i < RING_POINTS; i++)
     {
-        DeleteGraph(graphHandle_);
-        graphHandle_ = -1;
+        const float a = time * RING_SPIN + static_cast<float>(i) / RING_POINTS * 6.2831853f;
+        const VECTOR p = VGet(x_, RING_CENTER_Y + sinf(a) * RING_RADIUS_Y, cosf(a) * RING_RADIUS_Z);
+        const bool cyan = (i % 2 == 0);
+        Effects::Glow(p, 70.0f, cyan ? 0 : 255, cyan ? 229 : 43, cyan ? 255 : 214, 200);
     }
 
-    // 画像の読み込み
-    graphHandle_ = LoadGraph(graphPath);
-    if (graphHandle_ == -1)
+    // 柱に沿った光
+    for (int side = -1; side <= 1; side += 2)
     {
-        return false;
+        for (float y = 20.0f; y <= HEIGHT; y += 40.0f)
+        {
+            Effects::Glow(VGet(x_, y, side * (PILLAR_Z - PILLAR_HALF)), 60.0f, 0, 200, 255, 90);
+        }
     }
-
-    // パラメータを反映
-    x_ = x;
-    y_ = y;
-    width_ = width;
-    height_ = height;
-
-    return true;
-}
-
-// ============================================================
-// 描画
-// カメラX座標を考慮して画面上の位置を計算し、画像を描画する。
-// ============================================================
-void Portal::Draw(float cameraX) const
-{
-    // 未読み込みなら描画しない（早期リターン）
-    if (graphHandle_ == -1)
-    {
-        return;
-    }
-
-    // カメラオフセットを引いてスクリーンX座標を計算
-    // int への変換は static_cast で明示（C4244 対策）
-    const int drawX = static_cast<int>(x_ - cameraX);
-
-    // 中心座標から描画範囲（左上・右下）を計算
-    const int left = drawX - static_cast<int>(width_ * HALF_SCALE);
-    const int top = static_cast<int>(y_ - height_ * HALF_SCALE);
-    const int right = drawX + static_cast<int>(width_ * HALF_SCALE);
-    const int bottom = static_cast<int>(y_ + height_ * HALF_SCALE);
-
-    // 画像を拡大描画
-    DrawExtendGraph(left, top, right, bottom, graphHandle_, TRUE);
 }

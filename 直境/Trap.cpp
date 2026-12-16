@@ -1,37 +1,47 @@
 ﻿#include "Trap.h"
+#include "Effects.h"
 #include <cmath>
+
+// ============================================================
+// 内部定数（描画用）
+// ============================================================
+namespace {
+    constexpr int SPHERE_DIV = 20;            // 球の分割数
+    constexpr int CAPSULE_DIV = 8;            // カプセルの分割数
+    constexpr float TRACK_HALF_WIDTH = 220.0f;// コースの幅の半分（Stage と同じ値）
+
+    // 線分 a→b 上で点 p に最も近い点までの距離の二乗
+    float SegmentDistanceSq(VECTOR a, VECTOR b, VECTOR p)
+    {
+        const VECTOR ab = VSub(b, a);
+        const float len2 = VDot(ab, ab);
+        float t = (len2 > 0.0f) ? VDot(VSub(p, a), ab) / len2 : 0.0f;
+        if (t < 0.0f) t = 0.0f;
+        if (t > 1.0f) t = 1.0f;
+        const VECTOR closest = VAdd(a, VScale(ab, t));
+        const VECTOR d = VSub(p, closest);
+        return VDot(d, d);
+    }
+}
 
 // ============================================================
 // コンストラクタ
 // ============================================================
 Trap::Trap(void)
-    : graphHandle_(-1)
-    , type_(TRAP_ROTATE)
+    : type_(TRAP_PENDULUM)
     , x_(0.0f)
     , y_(0.0f)
     , p1_(0.0f)
     , p2_(0.0f)
     , p3_(0.0f)
     , angle_(0.0f)
-    , offsetY_(0.0f)
 {
-}
-
-// ============================================================
-// デストラクタ
-// ============================================================
-Trap::~Trap(void)
-{
-    if (graphHandle_ != -1)
-    {
-        DeleteGraph(graphHandle_);
-    }
 }
 
 // ============================================================
 // 初期化
 // ============================================================
-bool Trap::Init(const TrapData& data)
+void Trap::Init(const TrapData& data)
 {
     type_ = static_cast<TrapType>(data.type);
     x_ = data.x;
@@ -39,237 +49,210 @@ bool Trap::Init(const TrapData& data)
     p1_ = data.p1;
     p2_ = data.p2;
     p3_ = data.p3;
-
-    angle_ = 0.0f;
-    offsetY_ = 0.0f;
-
-    // 回転トラップの場合のみハンマー画像を読み込む
-    if (type_ == TRAP_ROTATE)
-    {
-        graphHandle_ = LoadGraph("Data/Trap/hammer.png");
-    }
-
-    return true;
+    angle_ = data.phase; // 初期位相からスタート
 }
 
 // ============================================================
-// 更新
+// 更新：角度（位相）を進める。穴は動かない
 // ============================================================
 void Trap::Update(float timeScale)
 {
-    if (type_ == TRAP_ROTATE)
+    if (type_ == TRAP_GAP)
     {
-        // 回転角度を更新（時間倍率を適用）
-        angle_ += p2_ * timeScale;
-
-        // 角度を 0 ～ 2π に正規化
-        if (angle_ > TWO_PI) angle_ -= TWO_PI;
-        else if (angle_ < 0.0f) angle_ += TWO_PI;
-    }
-    else if (type_ == TRAP_VERTICAL)
-    {
-        // 上下移動のオフセットを更新
-        offsetY_ += p2_ * timeScale * VERTICAL_SPEED_SCALE;
-
-        // 移動範囲を超えたら反転
-        if (offsetY_ > p3_ || offsetY_ < -p3_)
-        {
-            p2_ = -p2_;
-
-            if (offsetY_ > p3_) offsetY_ = p3_;
-            else if (offsetY_ < -p3_) offsetY_ = -p3_;
-        }
+        return;
     }
 
-    else if (type_ == TRAP_PENDULUM)
-    {
-        // 振り子の位相を進める（時間倍率を適用）
-        angle_ += p2_ * timeScale;
+    angle_ += p2_ * timeScale;
 
-        // 位相を 0 ～ 2π に正規化
-        if (angle_ > TWO_PI) angle_ -= TWO_PI;
-        else if (angle_ < 0.0f) angle_ += TWO_PI;
-    }
+    // 角度を 0 ～ 2π に正規化（長時間プレイでの誤差の蓄積を防ぐ）
+    if (angle_ > TWO_PI) angle_ -= TWO_PI;
+    else if (angle_ < 0.0f) angle_ += TWO_PI;
 }
 
 // ============================================================
-// 描画
-// ※3D空間投影で使用するため、const 修飾子を付与
+// 各罠の現在位置
 // ============================================================
-void Trap::Draw(float depthScale) const
+VECTOR Trap::GetPendulumPos(void) const
 {
-    const int groundX = static_cast<int>(x_);
-    const int groundY = static_cast<int>(y_ + offsetY_);
+    // sin 波で -60度 ～ +60度 の範囲を往復し、Z 方向（左右）に揺れる
+    const float swing = sinf(angle_) * PENDULUM_MAX_SWING;
+    return VGet(x_, y_ - cosf(swing) * p1_, sinf(swing) * p1_);
+}
 
-    if (type_ == TRAP_ROTATE)
-    {
-        // 中心軸
-        DrawCircle(groundX, groundY, CENTER_RADIUS,
-            GetColor(COLOR_CENTER_R, COLOR_CENTER_G, COLOR_CENTER_B), TRUE);
+float Trap::GetLaserHeight(void) const
+{
+    return y_ + sinf(angle_) * p3_;
+}
 
-        for (int i = 0; i < HAMMER_COUNT; i++)
-        {
-            const float a = angle_ + (i == 0 ? 0.0f : PI);
-            const int hx = groundX + static_cast<int>(cosf(a) * p1_ * depthScale);
-            const int hy = groundY + static_cast<int>(sinf(a) * p1_ * depthScale);
-
-            // 腕
-            DrawLine(groundX, groundY, hx, hy,
-                GetColor(COLOR_ARM_R, COLOR_ARM_G, COLOR_ARM_B),
-                ARM_LINE_THICKNESS);
-
-            if (graphHandle_ != -1)
-            {
-                int gw, gh;
-                GetGraphSize(graphHandle_, &gw, &gh);
-                const float baseSize = static_cast<float>(gw < gh ? gw : gh);
-                const float s = (p3_ * 2.0f * depthScale) / baseSize;
-
-                DrawRotaGraph3(hx, hy, gw / 2, gh / 2, s, s, 0.0, graphHandle_, TRUE);
-            }
-            else
-            {
-                DrawCircleAA(
-                    static_cast<float>(hx), static_cast<float>(hy),
-                    p3_ * depthScale, CIRCLE_DIV,
-                    GetColor(COLOR_HAMMER_R, COLOR_HAMMER_G, COLOR_HAMMER_B), TRUE);
-            }
-        }
-    }
-    else if (type_ == TRAP_VERTICAL)
-    {
-        const int w = static_cast<int>(p1_ * depthScale);
-        const int h = static_cast<int>(VERTICAL_LASER_HEIGHT * depthScale);
-
-        // レーザー本体
-        DrawBox(groundX - w / 2, groundY - h / 2,
-            groundX + w / 2, groundY + h / 2,
-            GetColor(COLOR_LASER_FILL_R, COLOR_LASER_FILL_G, COLOR_LASER_FILL_B), TRUE);
-
-        // 枠線
-        DrawBox(groundX - w / 2, groundY - h / 2,
-            groundX + w / 2, groundY + h / 2,
-            GetColor(COLOR_LASER_BORDER_R, COLOR_LASER_BORDER_G, COLOR_LASER_BORDER_B), FALSE);
-    }
+VECTOR Trap::GetSweeperEnd(void) const
+{
+    // 回転軸（コース右脇）から水平に伸びるバー。angle_ = 0 でコースを横切る向き
+    return VGet(x_ + sinf(angle_) * p1_, y_, SWEEPER_PIVOT_Z - cosf(angle_) * p1_);
 }
 
 // ============================================================
 // 当たり判定
-// ※const 修飾子を付与
 // ============================================================
 bool Trap::CheckHit(float px, float py, float pr) const
 {
-    if (type_ == TRAP_ROTATE)
+    const VECTOR player = VGet(px, py, 0.0f);
+
+    switch (type_)
     {
-        // 回転トラップ：円と円の当たり判定
-        for (int i = 0; i < HAMMER_COUNT; i++)
-        {
-            const float a = angle_ + (i == 0 ? 0.0f : PI);
-            const float hx = x_ + cosf(a) * p1_;
-            const float hy = y_ + sinf(a) * p1_ + offsetY_;
-
-            const float dx = px - hx;
-            const float dy = py - hy;
-            const float r = pr + p3_;
-
-            if (dx * dx + dy * dy < r * r)
-            {
-                return true;
-            }
-        }
-    }
-    else if (type_ == TRAP_VERTICAL)
+    case TRAP_PENDULUM:
     {
-        // 上下移動トラップ：円と長方形の当たり判定
-        const float rx = x_;
-        const float ry = y_ + offsetY_;
-        const float rw = p1_;
-        const float rh = VERTICAL_LASER_HEIGHT;
-
-        const float left = rx - rw * HALF_SCALE;
-        const float right = rx + rw * HALF_SCALE;
-        const float top = ry - rh * HALF_SCALE;
-        const float bottom = ry + rh * HALF_SCALE;
-
-        float nx = px;
-        float ny = py;
-        if (nx < left)   nx = left;
-        if (nx > right)  nx = right;
-        if (ny < top)    ny = top;
-        if (ny > bottom) ny = bottom;
-
-        const float dx = px - nx;
-        const float dy = py - ny;
-        if (dx * dx + dy * dy < pr * pr)
-        {
-            return true;
-        }
-    }
-    else if (type_ == TRAP_PENDULUM)
-    {
-        float hx, hy, hz;
-        GetPendulumPos(hx, hy, hz);
-
-        // プレイヤーは Z=0 の中央を走る
-        const float dx = px - hx;
-        const float dy = py - hy;
-        const float dz = 0.0f - hz;
+        // 球と球の判定
+        const VECTOR d = VSub(player, GetPendulumPos());
         const float r = pr + p3_;
-
-        // 3D空間での距離判定（球と球）
-        if (dx * dx + dy * dy + dz * dz < r * r)
-        {
-            return true;
-        }
+        return VDot(d, d) < r * r;
     }
+    case TRAP_LASER:
+    {
+        // ビームは Z 方向に伸びる直線。X-Y 平面での距離で判定する
+        const float dx = px - x_;
+        const float dy = py - GetLaserHeight();
+        const float r = pr + LASER_HIT_RADIUS;
+        return dx * dx + dy * dy < r * r;
+    }
+    case TRAP_SWEEPER:
+    {
+        // バー（線分）とプレイヤー（球）の判定
+        const VECTOR pivot = VGet(x_, y_, SWEEPER_PIVOT_Z);
+        const float r = pr + SWEEPER_BAR_RADIUS;
+        return SegmentDistanceSq(pivot, GetSweeperEnd(), player) < r * r;
+    }
+    case TRAP_GAP:
+    default:
+        // 穴は「落下」で判定するので、ここでは当たらない
+        return false;
+    }
+}
 
-    return false;
+bool Trap::IsGapAt(float x) const
+{
+    return type_ == TRAP_GAP && x >= x_ && x <= x_ + p1_;
 }
 
 // ============================================================
-// 振り子の現在位置を計算
-// 支点 (x_, y_, 0) から左右(Z軸)に最大60度揺れる
+// 描画（不透明部分）
 // ============================================================
-void Trap::GetPendulumPos(float& hx, float& hy, float& hz) const
+void Trap::DrawSolid(float time) const
 {
-    // sin波で -60度 ～ +60度 の範囲を往復
-    const float swingRad = sinf(angle_) * PENDULUM_MAX_SWING;
+    switch (type_)
+    {
+    case TRAP_PENDULUM:
+    {
+        const VECTOR ball = GetPendulumPos();
 
-    hx = x_;
-    hz = sinf(swingRad) * p1_;              // 左右(Z軸)への振れ
-    hy = y_ - cosf(swingRad) * p1_;         // 支点から下ろした高さ
+        // 天井の梁（コースをまたぐ）
+        DrawCube3D(VGet(x_ - 15.0f, y_ + 10.0f, -260.0f), VGet(x_ + 15.0f, y_ + 30.0f, 260.0f),
+            GetColor(30, 24, 60), GetColor(0, 0, 0), TRUE);
+
+        // 支点から球までのアーム
+        DrawCapsule3D(VGet(x_, y_, 0.0f), ball, 3.0f, CAPSULE_DIV,
+            GetColor(140, 140, 180), GetColor(255, 255, 255), TRUE);
+
+        // 球本体（赤）
+        DrawSphere3D(ball, p3_, SPHERE_DIV, GetColor(200, 20, 60), GetColor(255, 180, 200), TRUE);
+        break;
+    }
+    case TRAP_LASER:
+    {
+        // 両脇のエミッター（柱）
+        for (int side = -1; side <= 1; side += 2)
+        {
+            const float z = side * (LASER_HALF_WIDTH + 10.0f);
+            DrawCube3D(VGet(x_ - 12.0f, 0.0f, z - 10.0f), VGet(x_ + 12.0f, LASER_POST_HEIGHT, z + 10.0f),
+                GetColor(30, 24, 60), GetColor(0, 0, 0), TRUE);
+        }
+        // ビームの芯（白に近い赤）
+        const float h = GetLaserHeight();
+        SetUseLighting(FALSE);
+        DrawCapsule3D(VGet(x_, h, -LASER_HALF_WIDTH), VGet(x_, h, LASER_HALF_WIDTH), 3.0f, CAPSULE_DIV,
+            GetColor(255, 200, 210), GetColor(0, 0, 0), TRUE);
+        SetUseLighting(TRUE);
+        break;
+    }
+    case TRAP_SWEEPER:
+    {
+        // 回転軸の柱
+        DrawCapsule3D(VGet(x_, 0.0f, SWEEPER_PIVOT_Z), VGet(x_, y_ + 30.0f, SWEEPER_PIVOT_Z), 22.0f, CAPSULE_DIV,
+            GetColor(40, 32, 70), GetColor(120, 100, 40), TRUE);
+        // バー（黄色）
+        DrawCapsule3D(VGet(x_, y_, SWEEPER_PIVOT_Z), GetSweeperEnd(), SWEEPER_BAR_RADIUS, CAPSULE_DIV,
+            GetColor(230, 170, 20), GetColor(255, 240, 160), TRUE);
+        break;
+    }
+    case TRAP_GAP:
+    default:
+        // 穴の床は Stage がタイルを抜いて表現する
+        break;
+    }
+    (void)time;
 }
 
 // ============================================================
-// 3D空間への描画（地獄の振り子）
+// 描画（発光部分）
 // ============================================================
-void Trap::Draw3D() const
+void Trap::DrawGlow(float time) const
 {
-    if (type_ != TRAP_PENDULUM) return;
+    // ゆっくり明滅させる（0.75 ～ 1.0）
+    const float pulse = 0.75f + 0.25f * sinf(time * 6.0f);
 
-    float hx, hy, hz;
-    GetPendulumPos(hx, hy, hz);
-
-    // 1. 天井の横梁（レール）を描画
-    DrawCube3D(
-        VGet(x_ - 15.0f, y_ + 10.0f, -260.0f),
-        VGet(x_ + 15.0f, y_ + 30.0f, 260.0f),
-        GetColor(35, 45, 65),
-        GetColor(0, 180, 255),
-        TRUE);
-
-    // 2. 支点から球までのチェーン（線）
-    DrawLine3D(
-        VGet(x_, y_, 0.0f),
-        VGet(hx, hy, hz),
-        GetColor(180, 190, 210));
-
-    // 3. 巨大な振り子ハンマー（赤い球体）
-    DrawSphere3D(
-        VGet(hx, hy, hz),
-        p3_,
-        16,
-        GetColor(220, 40, 50),   // メイン色（赤）
-        GetColor(255, 200, 200), // ハイライト色
-        TRUE);
+    switch (type_)
+    {
+    case TRAP_PENDULUM:
+    {
+        const VECTOR ball = GetPendulumPos();
+        Effects::Glow(ball, p3_ * 5.0f, 255, 30, 90, static_cast<int>(150 * pulse));
+        // 梁のネオンライン
+        for (float z = -240.0f; z <= 240.0f; z += 60.0f)
+        {
+            Effects::Glow(VGet(x_, y_ + 10.0f, z), 50.0f, 0, 200, 255, 90);
+        }
+        break;
+    }
+    case TRAP_LASER:
+    {
+        const float h = GetLaserHeight();
+        for (float z = -LASER_HALF_WIDTH; z <= LASER_HALF_WIDTH; z += 30.0f)
+        {
+            Effects::Glow(VGet(x_, h, z), 70.0f, 255, 20, 60, static_cast<int>(170 * pulse));
+        }
+        // エミッターの光
+        Effects::Glow(VGet(x_, h, -LASER_HALF_WIDTH - 10.0f), 110.0f, 255, 60, 90, 220);
+        Effects::Glow(VGet(x_, h, LASER_HALF_WIDTH + 10.0f), 110.0f, 255, 60, 90, 220);
+        // 柱の上のランプ
+        Effects::Glow(VGet(x_, LASER_POST_HEIGHT, -LASER_HALF_WIDTH - 10.0f), 60.0f, 255, 40, 80, 160);
+        Effects::Glow(VGet(x_, LASER_POST_HEIGHT, LASER_HALF_WIDTH + 10.0f), 60.0f, 255, 40, 80, 160);
+        break;
+    }
+    case TRAP_SWEEPER:
+    {
+        const VECTOR pivot = VGet(x_, y_, SWEEPER_PIVOT_Z);
+        const VECTOR end = GetSweeperEnd();
+        // バーに沿って黄色い光を並べる
+        for (int i = 0; i <= 8; i++)
+        {
+            const float t = static_cast<float>(i) / 8.0f;
+            Effects::Glow(VAdd(pivot, VScale(VSub(end, pivot), t)), 55.0f, 255, 190, 30, 110);
+        }
+        Effects::Glow(end, 90.0f, 255, 220, 80, static_cast<int>(220 * pulse));
+        Effects::Glow(VGet(x_, y_ + 40.0f, SWEEPER_PIVOT_Z), 80.0f, 255, 160, 0, 160);
+        break;
+    }
+    case TRAP_GAP:
+    {
+        // 穴の手前と奥のふちに赤い警告ライン
+        const int alpha = static_cast<int>(200 * pulse);
+        for (float z = -TRACK_HALF_WIDTH; z <= TRACK_HALF_WIDTH; z += 40.0f)
+        {
+            Effects::Glow(VGet(x_, 2.0f, z), 55.0f, 255, 30, 70, alpha);
+            Effects::Glow(VGet(x_ + p1_, 2.0f, z), 55.0f, 255, 30, 70, alpha);
+        }
+        break;
+    }
+    default:
+        break;
+    }
 }

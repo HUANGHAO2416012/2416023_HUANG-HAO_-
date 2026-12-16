@@ -2,40 +2,52 @@
 #include "DxLib.h"
 
 // ============================================================
-// サウンド管理クラス
-// BGMやSEの読み込み、再生、停止、ピッチ変更を一元管理する
+// 効果音の種類
+// ============================================================
+enum SeId
+{
+    SE_JUMP = 0,  // ジャンプ
+    SE_LAND,      // 着地
+    SE_DEATH,     // ミス
+    SE_CLEAR,     // クリア
+    SE_SLOW_ON,   // 時間減速 開始
+    SE_SLOW_OFF,  // 時間減速 終了
+    SE_SELECT,    // メニューのカーソル移動
+    SE_CONFIRM,   // メニューの決定
+    SE_COUNT,     // カウントダウン
+    SE_GO,        // スタート
+    SE_NUM        // 効果音の数（配列の大きさに使う）
+};
+
+// ============================================================
+// SoundManager クラス
+// BGM（ループ再生・時間減速でピッチを下げる）と効果音を管理する。
 // ============================================================
 class SoundManager
 {
-   
 public:
-
-    // マジックナンバーの排除
     static constexpr int   DEFAULT_VOLUME = 255;
-    static constexpr int BASE_FREQUENCY = 44100;
-
-    static constexpr float NORMAL_PITCH = 1.0f;
-    static constexpr float SLOW_PITCH = 0.7f; // 時間減速時の音程
-   
+    static constexpr int   BGM_VOLUME = 200;
+    static constexpr int   SE_VOLUME = 230;
+    static constexpr int   DEFAULT_FREQUENCY = 44100; // 周波数が取得できなかった時の値
 
     SoundManager();
     ~SoundManager();
 
+    // 効果音の読み込み（DxLib_Init 後に 1 回）
     bool Init();
 
-    // BGMの再生（フェードイン付き）
+    // ---- BGM ----
     void PlayBgm(int handle);
-
-    // BGMの停止
     void StopBgm();
-
-    // 時間減速時のピッチ（音程）変更
-    // pitch: 1.0f = 通常, 0.5f = 1オクターブ下（スロー）
     void SetBgmPitch(float pitch);
 
+    // ---- 効果音 ----
+    void PlaySe(SeId id);
+
 private:
-
     int currentBgmHandle_;
-    int currentFreq_; // 現在設定されている周波数を記憶する
-
+    int baseFreq_;             // BGM の元の周波数（ピッチ 1.0 の時）
+    int currentFreq_;          // 現在設定されている周波数
+    int seHandles_[SE_NUM];    // 効果音のハンドル
 };

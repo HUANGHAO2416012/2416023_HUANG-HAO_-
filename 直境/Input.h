@@ -45,8 +45,18 @@ public:
     static bool MenuConfirm(void);    // A ボタン / マウス左クリック瞬間
     static bool MenuCancel(void);     // B ボタン / Escape（押した瞬間のみ）
 
+    // フォーカス中のボタンを決定する入力（A ボタン / Enter / Space の押した瞬間）
+    static bool FocusConfirm(void);
+
     // ---- ゲーム用（trigger、副作用なし） ----
     static bool PauseTriggered(void); // START ボタン / Escape（押した瞬間のみ）
+
+    // ジャンプ：Space / W / ↑ / パッド A（マウス左ボタンは Screens 側で扱う）
+    static bool JumpHeld(void);       // 押している間
+    static bool JumpTriggered(void);  // 押した瞬間
+
+    // やり直し：R キー / パッド X（押した瞬間）
+    static bool RetryTriggered(void);
 
 private:
 
@@ -64,6 +74,7 @@ private:
     static bool s_leftTrig;
     static bool s_rightTrig;
     static bool s_escTrig;
+    static bool s_confirmTrig; // Enter / Space の押した瞬間
 
     // ---- 前フレームの押下状態（trigger 計算用） ----
     static bool s_prevUp;
@@ -71,6 +82,11 @@ private:
     static bool s_prevLeft;
     static bool s_prevRight;
     static bool s_prevEsc;
+    static bool s_prevConfirmKey;
+    static bool s_jumpHeld;
+    static bool s_jumpTrig;
+    static bool s_retryHeld;
+    static bool s_retryTrig;
 
     // 内部ヘルパー：十字キー・スティックを統合した「押されているか」
     static bool IsUpHeld(void);

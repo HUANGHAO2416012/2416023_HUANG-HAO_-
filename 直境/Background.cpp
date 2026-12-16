@@ -30,6 +30,13 @@ Background::~Background(void)
 // ============================================================
 bool Background::Init(const char* graphPath)
 {
+    // 再初期化（ステージのやり直しなど）の時は古い画像を先に解放する
+    if (graphHandle_ != -1)
+    {
+        DeleteGraph(graphHandle_);
+        graphHandle_ = -1;
+    }
+
     // 画像を読み込む
     graphHandle_ = LoadGraph(graphPath);
 

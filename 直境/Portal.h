@@ -3,65 +3,33 @@
 
 // ============================================================
 // Portal クラス
-// ステージのゴールとなるポータル（ワープゲート）を管理する。
-//
-// ・位置とサイズ、画像ハンドルを保持する
-// ・3D空間への投影描画のため、座標とサイズのGetterを公開する
+// ステージのゴール（サイバー風のゲート）を管理する。
+// 画像は使わず、柱・梁・回転する光の輪をコードで描く。
+// プレイヤーがゲートの X 座標に到達したらクリア。
 // ============================================================
 class Portal
 {
 public:
-
-    // ---- 定数：デフォルトサイズ ----
-    static constexpr float DEFAULT_PORTAL_WIDTH = 100.0f; // デフォルトの幅
-    static constexpr float DEFAULT_PORTAL_HEIGHT = 200.0f; // デフォルトの高さ
-
-    // ---- 定数：汎用係数 ----
-    static constexpr float HALF_SCALE = 0.5f; // 中心座標から端を求める係数
-
-    // ============================================================
-    // 構築・破棄
-    // ============================================================
-    Portal(void);
-    ~Portal(void);
+    // ---- 定数：ゲートの形 ----
+    static constexpr float PILLAR_Z = 190.0f;      // 柱の Z 位置（左右対称）
+    static constexpr float HEIGHT = 300.0f;        // ゲートの高さ
+    static constexpr float RING_RADIUS_Y = 120.0f; // 光の輪の縦半径
+    static constexpr float RING_RADIUS_Z = 140.0f; // 光の輪の横半径
+    static constexpr float RING_CENTER_Y = 140.0f; // 光の輪の中心の高さ
 
     // ============================================================
     // 公開メソッド
     // ============================================================
+    void Init(float x) { x_ = x; }
 
-    // 初期化：画像読み込みと座標・サイズ設定
-    bool Init(const char* graphPath, float x, float y, float width, float height);
+    // 不透明部分（柱・梁）
+    void DrawSolid(float time) const;
 
-    // 描画：カメラX座標を考慮して画面上の位置を計算する
-    // ★ メンバ変数を変更しないため const を付与
-    void Draw(float cameraX) const;
+    // 発光部分（光の輪・柱のネオン）。Effects::BeginGlow〜EndGlow の間で呼ぶ
+    void DrawGlow(float time) const;
 
-    // 画像ハンドルの取得
-    int GetGraphHandle() const { return graphHandle_; }
-
-    // ワールドX座標の取得
     float GetX(void) const { return x_; }
 
-    // ワールドY座標の取得
-    float GetY(void) const { return y_; }
-
-    // 幅の取得
-    float GetWidth(void) const { return width_; }
-
-    // 高さの取得
-    float GetHeight(void) const { return height_; }
-
 private:
-    // ============================================================
-    // 画像リソース
-    // ============================================================
-    int graphHandle_ = -1; // 画像ハンドル（-1 = 未読み込み）
-
-    // ============================================================
-    // 位置とサイズ
-    // ============================================================
-    float x_ = 0.0f;      // ワールドX座標（中心）
-    float y_ = 0.0f;      // ワールドY座標（中心）
-    float width_ = 0.0f;  // 幅
-    float height_ = 0.0f; // 高さ
+    float x_ = 0.0f; // ゲートの X 座標
 };

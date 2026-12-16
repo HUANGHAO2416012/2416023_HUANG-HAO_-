@@ -52,14 +52,14 @@ public:
     static constexpr float PI = 3.14159265358979323846f; // 円周率
 
     // ---- 定数：フォント ----
-    static constexpr int FONT_SIZE_BTN = 24; // ボタンのフォントサイズ
+    static constexpr int FONT_SIZE_BTN = static_cast<int>(24 * Config::UI_SCALE); // ボタンのフォントサイズ
     static constexpr int FONT_THICKNESS = 0;  // フォントの太さ（0=細体）
     static constexpr int FONT_FALLBACK_THICKNESS = 1;  // フォールバック時の太さ
 
     // ---- 定数：ボタン描画 ----
-    static constexpr int BTN_CORNER_LEN = 15; // 四隅の装飾線の長さ
-    static constexpr int BTN_CORNER_OFFSET = 3;  // 角から少し離すオフセット
-    static constexpr int BTN_CORNER_WIDTH = 2;  // 装飾線の太さ
+    static constexpr int BTN_CORNER_LEN = static_cast<int>(15 * Config::UI_SCALE); // 四隅の装飾線の長さ
+    static constexpr int BTN_CORNER_OFFSET = static_cast<int>(3 * Config::UI_SCALE);  // 角から少し離すオフセット
+    static constexpr int BTN_CORNER_WIDTH = static_cast<int>(2 * Config::UI_SCALE);  // 装飾線の太さ
     static constexpr int BTN_HOVER_ALPHA = 40; // ホバー時の加算合成の強さ
 
     // ---- 定数：無効ボタンの背景色 ----
@@ -74,22 +74,22 @@ public:
     // ---- 定数：星の描画 ----
     static constexpr int   STAR_VERTEX_COUNT = 10;         // 頂点数（5芒星×2）
     static constexpr float STAR_ANGLE_STEP = PI / 5.0f;  // 頂点間の角度
-    static constexpr int   STAR_LINE_WIDTH = 2;          // 枠線の太さ
+    static constexpr int   STAR_LINE_WIDTH = static_cast<int>(2 * Config::UI_SCALE);          // 枠線の太さ
 
     // ---- 定数：弧の描画 ----
     static constexpr int ARC_SEGMENTS = 32; // 弧の分割数
-    static constexpr int ARC_THICKNESS = 4;  // 弧の太さ
+    static constexpr int ARC_THICKNESS = static_cast<int>(4 * Config::UI_SCALE);  // 弧の太さ
 
     // ---- 定数：鍵アイコン ----
     static constexpr float LOCK_BODY_RATIO = 0.65f; // 本体の高さ比率
-    static constexpr int   LOCK_ARC_INSET = 4;     // 弧の内側オフセット
-    static constexpr int   LOCK_KEYHOLE_R = 4;     // 鍵穴の半径
+    static constexpr int   LOCK_ARC_INSET = static_cast<int>(4 * Config::UI_SCALE);     // 弧の内側オフセット
+    static constexpr int   LOCK_KEYHOLE_R = static_cast<int>(4 * Config::UI_SCALE);     // 鍵穴の半径
 
     // ---- 定数：戻る矢印 ----
-    static constexpr int ARROW_LINE_WIDTH = 4;
+    static constexpr int ARROW_LINE_WIDTH = static_cast<int>(4 * Config::UI_SCALE);
 
     // ---- 定数：テックライン（背景グリッド） ----
-    static constexpr int GRID_SPACING = 80; // グリッドの間隔
+    static constexpr int GRID_SPACING = static_cast<int>(80 * Config::UI_SCALE); // グリッドの間隔
     static constexpr int GRID_LINE_WIDTH = 1;  // グリッド線の太さ
     static constexpr int GRID_BLEND_ALPHA = 15; // 加算合成の強さ
 
@@ -111,11 +111,23 @@ public:
     static void DrawCenteredGlowText(const char* text, int y,
         unsigned int color, int size, int centerX = -1);
 
+    // 左上を指定して文字を描く（フォントはサイズごとにキャッシュ）
+    static void DrawTextAt(int x, int y, const char* text, unsigned int color, int size);
+    static int  GetTextWidth(const char* text, int size);
+
+    // サイバー風のグリッチ文字（時々、色ずれとノイズが入る）。time は秒
+    static void DrawGlitchTitle(const char* text, int y, int size, float time);
+
     // ---- アイコン ----
     static void DrawStar(int cx, int cy, int outerR, int innerR,
         unsigned int color, bool filled);
     static void DrawLock(int cx, int cy, int size, unsigned int color);
     static void DrawBackArrow(int cx, int cy, int size, unsigned int color);
+    static void DrawCheck(int cx, int cy, int size, unsigned int color); // ✓
+    static void DrawCross(int cx, int cy, int size, unsigned int color); // ✕
+
+    // 角を斜めに落としたサイバー風パネル（半透明の背景 + 枠）
+    static void DrawPanel(int x1, int y1, int x2, int y2, unsigned int accent);
 
     // ---- オーバーレイ ----
     static void DrawOverlay(int alpha);

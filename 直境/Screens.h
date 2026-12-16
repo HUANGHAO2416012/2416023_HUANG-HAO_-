@@ -6,6 +6,7 @@
 // ============================================================
 // Screens クラス
 // 各画面の Update / Draw を管理する（全 static）。
+// 位置・サイズの定数は 720p 基準の値を Config::UI_SCALE で拡大している。
 // ============================================================
 class Screens
 {
@@ -18,77 +19,90 @@ public:
     static constexpr int MAX_SHORT_BUFFER = 32;
 
     // ---- 定数：メインメニュー ----
-    static constexpr float MENU_CIRCLE_X = 0.5f;
-    static constexpr float MENU_CIRCLE_Y = 380.0f;
-    static constexpr float MENU_CIRCLE_RADIUS = 280.0f;
-    static constexpr int   MENU_CIRCLE_DIV = 64;
-    static constexpr int   MENU_TITLE_Y = 180;
-    static constexpr int   MENU_TITLE_SIZE = 72;
-    static constexpr int   MENU_VER_X = 20;
-    static constexpr int   MENU_VER_Y_OFFSET = 30;
+    static constexpr int MENU_TITLE_Y = static_cast<int>(130 * Config::UI_SCALE);
+    static constexpr int MENU_TITLE_SIZE = static_cast<int>(96 * Config::UI_SCALE);
+    static constexpr int MENU_SUBTITLE_Y = static_cast<int>(245 * Config::UI_SCALE);
+    static constexpr int MENU_SUBTITLE_SIZE = static_cast<int>(20 * Config::UI_SCALE);
+    static constexpr int MENU_VER_X = static_cast<int>(20 * Config::UI_SCALE);
+    static constexpr int MENU_VER_Y_OFFSET = static_cast<int>(30 * Config::UI_SCALE);
+    static constexpr int MENU_HINT_SIZE = static_cast<int>(15 * Config::UI_SCALE);
+    static constexpr int MENU_BG_DARKEN = 110;   // 背景の街を暗くする強さ（0～255）
+
+    // ---- 定数：タイトル画面右下の猫（ショーケース） ----
+    static constexpr float TITLE_CAT_SCREEN_X = Config::SCREEN_W - 210.0f * Config::UI_SCALE; // 画面上の中心X
+    static constexpr float TITLE_CAT_SCREEN_Y = Config::SCREEN_H - 235.0f * Config::UI_SCALE; // 画面上の中心Y
+    static constexpr float TITLE_CAT_WORLD_X = -100000.0f; // 街と重ならない、離れた場所に置く
+    static constexpr float TITLE_CAT_CAM_DIST = 480.0f;    // カメラまでの距離（小さいほど大きく映る）
+    static constexpr float TITLE_CAT_CAM_HEIGHT = 70.0f;   // カメラの高さ（ボールの中心から）
+    static constexpr float TITLE_CAT_FOV = 30.0f;          // 視野角（度）
+    static constexpr float TITLE_CAT_SWAY = 0.45f;         // カメラが左右に回り込む角度（ラジアン）
+    static constexpr float TITLE_CAT_ROLL_SPEED = 1.6f;    // ボールがその場で転がる速さ（ラジアン/秒）
 
     // ---- 定数：終了確認ポップアップ ----
-    static constexpr int DIALOG_PANEL_WIDTH = 250;
-    static constexpr int DIALOG_PANEL_Y1 = 300;
-    static constexpr int DIALOG_PANEL_Y2 = 500;
-    static constexpr int DIALOG_TEXT_Y_OFF = 40;
-    static constexpr int DIALOG_TEXT_SIZE = 32;
+    static constexpr int DIALOG_PANEL_WIDTH = static_cast<int>(250 * Config::UI_SCALE);
+    static constexpr int DIALOG_PANEL_Y1 = static_cast<int>(300 * Config::UI_SCALE);
+    static constexpr int DIALOG_PANEL_Y2 = static_cast<int>(500 * Config::UI_SCALE);
+    static constexpr int DIALOG_TEXT_Y_OFF = static_cast<int>(40 * Config::UI_SCALE);
+    static constexpr int DIALOG_TEXT_SIZE = static_cast<int>(32 * Config::UI_SCALE);
 
     // ---- 定数：レベル選択 ----
-    static constexpr int LEVEL_TOP_BAR_H = 100;
-    static constexpr int LEVEL_BACK_ARROW_X = 70;
-    static constexpr int LEVEL_BACK_ARROW_Y = 50;
-    static constexpr int LEVEL_BACK_ARROW_R = 30;
-    static constexpr int LEVEL_TITLE_Y = 25;
-    static constexpr int LEVEL_TITLE_SIZE = 44;
-    static constexpr int LEVEL_TEXT_Y_OFF = 25;
-    static constexpr int LEVEL_TEXT_SIZE = 52;
-    static constexpr int LEVEL_STAR_Y_OFF = 35;
-    static constexpr int LEVEL_STAR_SPACING = 45;
-    static constexpr int LEVEL_STAR_CENTER = 45;
-    static constexpr int LEVEL_STAR_RADIUS = 15;
-    static constexpr int LEVEL_STAR_SPIKES = 7;
-    static constexpr int LEVEL_LOCK_Y_OFF = 35;
-    static constexpr int LEVEL_LOCK_RADIUS = 34;
-    static constexpr int LEVEL_GRID_COLS = 3;
-
-    // ---- 定数：ゲーム中 ----
-    static constexpr int GAME_LEVEL_TEXT_X = 20;
-    static constexpr int GAME_LEVEL_TEXT_Y = 20;
+    static constexpr int LEVEL_TOP_BAR_H = static_cast<int>(100 * Config::UI_SCALE);
+    static constexpr int LEVEL_BACK_ARROW_X = static_cast<int>(70 * Config::UI_SCALE);
+    static constexpr int LEVEL_BACK_ARROW_Y = static_cast<int>(50 * Config::UI_SCALE);
+    static constexpr int LEVEL_BACK_ARROW_R = static_cast<int>(30 * Config::UI_SCALE);
+    static constexpr int LEVEL_TITLE_Y = static_cast<int>(25 * Config::UI_SCALE);
+    static constexpr int LEVEL_TITLE_SIZE = static_cast<int>(44 * Config::UI_SCALE);
+    static constexpr int LEVEL_TEXT_Y_OFF = static_cast<int>(14 * Config::UI_SCALE);
+    static constexpr int LEVEL_TEXT_SIZE = static_cast<int>(44 * Config::UI_SCALE);
+    static constexpr int LEVEL_STAR_Y_OFF = static_cast<int>(25 * Config::UI_SCALE);
+    static constexpr int LEVEL_STAR_SPACING = static_cast<int>(40 * Config::UI_SCALE);
+    static constexpr int LEVEL_STAR_CENTER = static_cast<int>(40 * Config::UI_SCALE);
+    static constexpr int LEVEL_STAR_RADIUS = static_cast<int>(14 * Config::UI_SCALE);
+    static constexpr int LEVEL_STAR_SPIKES = static_cast<int>(6 * Config::UI_SCALE);
+    static constexpr int LEVEL_LOCK_Y_OFF = static_cast<int>(30 * Config::UI_SCALE);
+    static constexpr int LEVEL_LOCK_RADIUS = static_cast<int>(30 * Config::UI_SCALE);
+    static constexpr int LEVEL_INFO_Y1 = static_cast<int>(560 * Config::UI_SCALE);
+    static constexpr int LEVEL_INFO_Y2 = static_cast<int>(680 * Config::UI_SCALE);
+    static constexpr int LEVEL_INFO_HALF_W = static_cast<int>(330 * Config::UI_SCALE);
+    static constexpr int LEVEL_INFO_NAME_SIZE = static_cast<int>(26 * Config::UI_SCALE);
+    static constexpr int LEVEL_INFO_TEXT_SIZE = static_cast<int>(18 * Config::UI_SCALE);
 
     // ---- 定数：カウントダウン ----
-    static constexpr int COUNTDOWN_Y = 240;
-    static constexpr int COUNTDOWN_SIZE = 180;
+    static constexpr int COUNTDOWN_Y = static_cast<int>(200 * Config::UI_SCALE);
+    static constexpr int COUNTDOWN_SIZE = static_cast<int>(150 * Config::UI_SCALE);
+    static constexpr float GO_DISPLAY_TIME = 0.6f; // 「GO!」を表示する秒数
 
     // ---- 定数：クリア画面 ----
-    static constexpr int CLEAR_TITLE_Y = 90;
-    static constexpr int CLEAR_TITLE_SIZE = 72;
-    static constexpr int CLEAR_STAR_Y = 250;
-    static constexpr int CLEAR_STAR_CENTER = 130;
-    static constexpr int CLEAR_STAR_SPACING = 130;
-    static constexpr int CLEAR_STAR_RADIUS = 48;
-    static constexpr int CLEAR_STAR_SPIKES = 22;
-    static constexpr int CLEAR_DATA_Y = 400;
-    static constexpr int CLEAR_DATA_SIZE = 28;
+    static constexpr int CLEAR_TITLE_Y = static_cast<int>(60 * Config::UI_SCALE);
+    static constexpr int CLEAR_TITLE_SIZE = static_cast<int>(72 * Config::UI_SCALE);
+    static constexpr int CLEAR_STAR_Y = static_cast<int>(200 * Config::UI_SCALE);
+    static constexpr int CLEAR_STAR_CENTER = static_cast<int>(110 * Config::UI_SCALE);
+    static constexpr int CLEAR_STAR_SPACING = static_cast<int>(110 * Config::UI_SCALE);
+    static constexpr int CLEAR_STAR_RADIUS = static_cast<int>(42 * Config::UI_SCALE);
+    static constexpr int CLEAR_STAR_SPIKES = static_cast<int>(19 * Config::UI_SCALE);
+    static constexpr int CLEAR_ROW_Y = static_cast<int>(285 * Config::UI_SCALE);
+    static constexpr int CLEAR_ROW_GAP = static_cast<int>(42 * Config::UI_SCALE);
+    static constexpr int CLEAR_ROW_HALF_W = static_cast<int>(260 * Config::UI_SCALE);
+    static constexpr int CLEAR_DATA_SIZE = static_cast<int>(24 * Config::UI_SCALE);
+    static constexpr int CLEAR_BADGE_SIZE = static_cast<int>(20 * Config::UI_SCALE);
+    static constexpr float CLEAR_ROWS_APPEAR_TIME = 1.0f;    // 条件の行が出るまでの秒数
+    static constexpr float CLEAR_BUTTONS_APPEAR_TIME = 1.4f; // ボタンが出るまでの秒数
 
     // ---- 定数：横位置の比率 ----
-    static constexpr float POS_RATIO_LEFT = 0.28f;
     static constexpr float POS_RATIO_CENTER = 0.5f;
-    static constexpr float POS_RATIO_RIGHT = 0.72f;
-    static constexpr float POS_RATIO_MID_LEFT = 0.4f;
-    static constexpr float POS_RATIO_MID_RIGHT = 0.6f;
 
     // ---- 定数：ゲームオーバー画面 ----
-    static constexpr int   OVER_TITLE_Y = 90;
-    static constexpr int   OVER_TITLE_SIZE = 72;
-    static constexpr int   OVER_SUBTITLE_Y = 220;
-    static constexpr int   OVER_SUBTITLE_SIZE = 28;
-    static constexpr float OVER_ICON_X_RATIO = 0.5f;
-    static constexpr int   OVER_ICON_Y = 300;
-    static constexpr int   OVER_ICON_LINE_W = 3;
-    static constexpr int   OVER_ICON_CIRCLE_X = 30;
-    static constexpr int   OVER_ICON_CIRCLE_R1 = 10;
-    static constexpr int   OVER_ICON_CIRCLE_R2 = 20;
+    static constexpr int OVER_TITLE_Y = static_cast<int>(110 * Config::UI_SCALE);
+    static constexpr int OVER_TITLE_SIZE = static_cast<int>(72 * Config::UI_SCALE);
+    static constexpr int OVER_CAUSE_Y = static_cast<int>(230 * Config::UI_SCALE);
+    static constexpr int OVER_CAUSE_SIZE = static_cast<int>(30 * Config::UI_SCALE);
+    static constexpr int OVER_TIP_Y = static_cast<int>(300 * Config::UI_SCALE);
+    static constexpr int OVER_TIP_SIZE = static_cast<int>(20 * Config::UI_SCALE);
+
+    // ---- 定数：ポーズ画面 ----
+    static constexpr int PAUSE_TITLE_Y = static_cast<int>(140 * Config::UI_SCALE);
+    static constexpr int PAUSE_HELP_Y = static_cast<int>(560 * Config::UI_SCALE);
+    static constexpr int HELP_TEXT_SIZE = static_cast<int>(17 * Config::UI_SCALE);
 
     // ---- メインメニュー ----
     static void UpdateMainMenu(void);
@@ -117,4 +131,17 @@ public:
 private:
     // ---- ポップアップの開閉状態 ----
     static bool s_exitConfirmOpen;
+
+    // ---- メニュー背景のアニメーション用の経過時間（秒） ----
+    static float s_menuTime;
+
+    // ---- 「GO!」表示の残り時間 ----
+    static float s_goTimer;
+
+    // ---- 内部ヘルパー ----
+    static void DrawMenuBackground(void);  // 動く街の背景（タイトル・レベル選択）
+    static void DrawTitleCat(void);        // タイトル画面右下の猫（その場で転がるボール）
+    static void StartLevel(int index);     // ステージを読み込んでゲーム開始
+    static void StartDeath(int cause);     // ミス演出の開始
+    static void StartClear(void);          // クリア処理
 };
