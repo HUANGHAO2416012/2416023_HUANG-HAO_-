@@ -146,6 +146,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClInclude Include="Buttons.h" />
+    <ClInclude Include="Capture.h" />
     <ClInclude Include="CatBall.h" />
     <ClInclude Include="Config.h" />
     <ClInclude Include="Effects.h" />
@@ -155,6 +156,7 @@
     <ClInclude Include="Player.h" />
     <ClInclude Include="Portal.h" />
     <ClInclude Include="Screens.h" />
+    <ClInclude Include="Settings.h" />
     <ClInclude Include="SoundManager.h" />
     <ClInclude Include="Stage.h" />
     <ClInclude Include="Trap.h" />
@@ -162,6 +164,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Buttons.cpp" />
+    <ClCompile Include="Capture.cpp" />
     <ClCompile Include="CatBall.cpp" />
     <ClCompile Include="Config.cpp" />
     <ClCompile Include="Effects.cpp" />
@@ -173,6 +176,7 @@
     <ClCompile Include="Player.cpp" />
     <ClCompile Include="Portal.cpp" />
     <ClCompile Include="Screens.cpp" />
+    <ClCompile Include="Settings.cpp" />
     <ClCompile Include="SoundManager.cpp" />
     <ClCompile Include="Stage.cpp" />
     <ClCompile Include="Trap.cpp" />

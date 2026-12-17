@@ -49,7 +49,9 @@ void Trap::Init(const TrapData& data)
     p1_ = data.p1;
     p2_ = data.p2;
     p3_ = data.p3;
-    angle_ = data.phase; // 初期位相からスタート
+    // 初期位相からスタート（0～2π に直しておく。プレスの動きは 0～2π を前提にしている）
+    angle_ = fmodf(data.phase, TWO_PI);
+    if (angle_ < 0.0f) angle_ += TWO_PI;
 }
 
 // ============================================================
@@ -121,9 +123,29 @@ bool Trap::CheckHit(float px, float py, float pr) const
         const float r = pr + SWEEPER_BAR_RADIUS;
         return SegmentDistanceSq(pivot, GetSweeperEnd(), player) < r * r;
     }
+    case TRAP_CRUSHER:
+    {
+        // プレスの塊（下面 b から上）と、少し甘くしたプレイヤーの円
+        const float pr2 = pr * CRUSHER_HIT_RATIO;
+        return fabsf(px - x_) < p1_ + pr2 && py + pr2 > GetCrusherBottom();
+    }
+    case TRAP_BARRIER:
+    {
+        // 長方形 [x - p1, x + p1] × [0, p3] と円の判定
+        float nx = px;
+        if (nx < x_ - p1_) nx = x_ - p1_;
+        if (nx > x_ + p1_) nx = x_ + p1_;
+        float ny = py;
+        if (ny < 0.0f) ny = 0.0f;
+        if (ny > p3_) ny = p3_;
+        const float dx = px - nx;
+        const float dy = py - ny;
+        return dx * dx + dy * dy < pr * pr;
+    }
     case TRAP_GAP:
+    case TRAP_JUMPPAD:
     default:
-        // 穴は「落下」で判定するので、ここでは当たらない
+        // 穴は「落下」、ジャンプ台は Game::UpdatePlayer で扱うので、ここでは当たらない
         return false;
     }
 }
@@ -131,6 +153,41 @@ bool Trap::CheckHit(float px, float py, float pr) const
 bool Trap::IsGapAt(float x) const
 {
     return type_ == TRAP_GAP && x >= x_ && x <= x_ + p1_;
+}
+
+float Trap::GetPadPower(float x) const
+{
+    return (type_ == TRAP_JUMPPAD && x >= x_ && x <= x_ + p1_) ? p2_ : 0.0f;
+}
+
+// ============================================================
+// プレスの動き
+// 1 周期を 0～1 に直して：ゆっくり上がる → 上で止まる → 一気に落ちる → 下で止まる
+// ============================================================
+float Trap::GetCrusherBottom(void) const
+{
+    const float u = angle_ / TWO_PI; // 0～1
+    if (u < CRUSHER_RISE_END)
+    {
+        const float t = u / CRUSHER_RISE_END;
+        return y_ * t * t * (3.0f - 2.0f * t); // なめらかに上がる（smoothstep）
+    }
+    if (u < CRUSHER_HOLD_END)
+    {
+        return y_;
+    }
+    if (u < CRUSHER_SLAM_END)
+    {
+        const float t = (u - CRUSHER_HOLD_END) / (CRUSHER_SLAM_END - CRUSHER_HOLD_END);
+        return y_ * (1.0f - t * t); // だんだん速く落ちる
+    }
+    return 0.0f;
+}
+
+bool Trap::IsCrusherWarning(void) const
+{
+    const float u = angle_ / TWO_PI;
+    return u >= CRUSHER_WARN_START && u < CRUSHER_SLAM_END;
 }
 
 // ============================================================
@@ -181,6 +238,56 @@ void Trap::DrawSolid(float time) const
         // バー（黄色）
         DrawCapsule3D(VGet(x_, y_, SWEEPER_PIVOT_Z), GetSweeperEnd(), SWEEPER_BAR_RADIUS, CAPSULE_DIV,
             GetColor(230, 170, 20), GetColor(255, 240, 160), TRUE);
+        break;
+    }
+    case TRAP_CRUSHER:
+    {
+        // 両脇の支柱
+        const float top = y_ + CRUSHER_BLOCK_H + 260.0f;
+        for (int side = -1; side <= 1; side += 2)
+        {
+            const float z = side * (TRACK_HALF_W + 20.0f);
+            DrawCube3D(VGet(x_ - 16.0f, 0.0f, z - 14.0f), VGet(x_ + 16.0f, top, z + 14.0f),
+                GetColor(30, 24, 60), GetColor(0, 0, 0), TRUE);
+        }
+        DrawCube3D(VGet(x_ - 16.0f, top, -TRACK_HALF_W - 34.0f), VGet(x_ + 16.0f, top + 24.0f, TRACK_HALF_W + 34.0f),
+            GetColor(30, 24, 60), GetColor(0, 0, 0), TRUE);
+
+        // プレスの塊と、それを吊るすシャフト
+        const float b = GetCrusherBottom();
+        DrawCube3D(VGet(x_ - p1_, b, -TRACK_HALF_W), VGet(x_ + p1_, b + CRUSHER_BLOCK_H, TRACK_HALF_W),
+            GetColor(60, 56, 80), GetColor(140, 130, 170), TRUE);
+        DrawCapsule3D(VGet(x_, b + CRUSHER_BLOCK_H, 0.0f), VGet(x_, top, 0.0f), 14.0f, CAPSULE_DIV,
+            GetColor(120, 120, 150), GetColor(255, 255, 255), TRUE);
+
+        // 黄色と黒の警告しま（塊の手前の面）
+        SetUseLighting(FALSE);
+        for (int i = 0; i < 6; i++)
+        {
+            const float z0 = -TRACK_HALF_W + i * (TRACK_HALF_W * 2.0f / 6.0f);
+            const float z1 = z0 + TRACK_HALF_W / 6.0f;
+            DrawCube3D(VGet(x_ - p1_ - 1.0f, b + 8.0f, z0), VGet(x_ - p1_, b + 30.0f, z1),
+                GetColor(240, 200, 30), GetColor(0, 0, 0), TRUE);
+        }
+        SetUseLighting(TRUE);
+        break;
+    }
+    case TRAP_BARRIER:
+    {
+        // 低い壁（本体は暗く、上のふちがマゼンタに光る）
+        DrawCube3D(VGet(x_ - p1_, 0.0f, -TRACK_HALF_W), VGet(x_ + p1_, p3_, TRACK_HALF_W),
+            GetColor(40, 20, 60), GetColor(120, 60, 140), TRUE);
+        SetUseLighting(FALSE);
+        DrawLine3D(VGet(x_ - p1_ - 1.0f, p3_, -TRACK_HALF_W), VGet(x_ - p1_ - 1.0f, p3_, TRACK_HALF_W), GetColor(255, 43, 214));
+        DrawLine3D(VGet(x_ - p1_ - 1.0f, p3_ * 0.5f, -TRACK_HALF_W), VGet(x_ - p1_ - 1.0f, p3_ * 0.5f, TRACK_HALF_W), GetColor(120, 20, 110));
+        SetUseLighting(TRUE);
+        break;
+    }
+    case TRAP_JUMPPAD:
+    {
+        // 床より少し高い緑の板
+        DrawCube3D(VGet(x_, 0.0f, -TRACK_HALF_W + 40.0f), VGet(x_ + p1_, 4.0f, TRACK_HALF_W - 40.0f),
+            GetColor(20, 70, 50), GetColor(80, 255, 160), TRUE);
         break;
     }
     case TRAP_GAP:
@@ -239,6 +346,54 @@ void Trap::DrawGlow(float time) const
         }
         Effects::Glow(end, 90.0f, 255, 220, 80, static_cast<int>(220 * pulse));
         Effects::Glow(VGet(x_, y_ + 40.0f, SWEEPER_PIVOT_Z), 80.0f, 255, 160, 0, 160);
+        break;
+    }
+    case TRAP_CRUSHER:
+    {
+        const float b = GetCrusherBottom();
+        // 塊の下のふちの赤いランプ（落ちる直前は速く点滅）
+        const bool warn = IsCrusherWarning();
+        const bool lampOn = !warn || fmodf(time, 0.16f) < 0.08f;
+        if (lampOn)
+        {
+            for (float z = -TRACK_HALF_W + 20.0f; z <= TRACK_HALF_W - 20.0f; z += 45.0f)
+            {
+                Effects::Glow(VGet(x_ - p1_, b + 4.0f, z), warn ? 70.0f : 40.0f, 255, 30, 40, warn ? 230 : 120);
+            }
+        }
+        // 床の危険エリアのふち
+        for (float z = -TRACK_HALF_W; z <= TRACK_HALF_W; z += 47.0f)
+        {
+            Effects::Glow(VGet(x_ - p1_, 2.0f, z), 40.0f, 255, 160, 0, static_cast<int>(120 * pulse));
+            Effects::Glow(VGet(x_ + p1_, 2.0f, z), 40.0f, 255, 160, 0, static_cast<int>(120 * pulse));
+        }
+        break;
+    }
+    case TRAP_BARRIER:
+    {
+        for (float z = -TRACK_HALF_W; z <= TRACK_HALF_W; z += 30.0f)
+        {
+            Effects::Glow(VGet(x_ - p1_, p3_, z), 50.0f, 255, 43, 214, static_cast<int>(150 * pulse));
+        }
+        break;
+    }
+    case TRAP_JUMPPAD:
+    {
+        // 前に流れる「＞」の矢印（3 本）
+        const float flow = fmodf(time * 1.5f, 1.0f);
+        for (int k = 0; k < 3; k++)
+        {
+            float u = (k + flow) / 3.0f; // 0～1 を台の上で流す
+            const float ax = x_ + p1_ * (0.15f + 0.7f * u);
+            const int alpha = static_cast<int>(220 * sinf(u * PI));
+            for (int i = -3; i <= 3; i++)
+            {
+                const float z = i * 30.0f;
+                const float x = ax - fabsf(static_cast<float>(i)) * 10.0f;
+                Effects::Glow(VGet(x, 6.0f, z), 40.0f, 80, 255, 160, alpha);
+            }
+        }
+        Effects::Glow(VGet(x_ + p1_ * 0.5f, 10.0f, 0.0f), p1_ * 2.5f, 40, 255, 140, static_cast<int>(70 * pulse));
         break;
     }
     case TRAP_GAP:

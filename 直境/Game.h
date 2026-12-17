@@ -45,7 +45,8 @@ public:
         EVENT_NONE = 0,
         EVENT_JUMP = 1 << 0, // ジャンプした
         EVENT_LAND = 1 << 1, // 着地した
-        EVENT_FELL = 1 << 2  // 穴に落ちた
+        EVENT_FELL = 1 << 2, // 穴に落ちた
+        EVENT_PAD = 1 << 3   // ジャンプ台で飛んだ
     };
 
     // ---- ミスの原因（ゲームオーバー画面に表示する） ----
@@ -55,7 +56,9 @@ public:
         DEATH_PENDULUM,
         DEATH_LASER,
         DEATH_SWEEPER,
-        DEATH_FALL
+        DEATH_FALL,
+        DEATH_CRUSHER,
+        DEATH_BARRIER
     };
 
     // ============================================================
@@ -109,6 +112,9 @@ public:
 
     // X 座標が穴の上か（ふちの判定は少し甘くする）
     static bool IsOverGap(float x);
+
+    // X 座標がジャンプ台の上なら飛び上がる初速度、そうでなければ 0
+    static float GetPadPower(float x);
 
     // 接地しているか（猫の走りの弾みに使う）
     static bool IsGrounded(void) { return s_grounded; }

@@ -1,19 +1,23 @@
-﻿// LevelSim 専用の DxLib 代用ヘッダ（描画はしないので、必要な宣言だけ）
-// ※ ゲーム本体のビルドには使わないこと
+﻿// 構文チェック専用の DxLib 代用ヘッダ（実際の DxLib のシグネチャに合わせている）
 #pragma once
 #include <cstdio>
 #include <cstddef>
+template <std::size_t N, typename... A> int sprintf_s(char (&buf)[N], const char* fmt, A... a) { return std::snprintf(buf, N, fmt, a...); }
 typedef long long LONGLONG;
 typedef void* HINSTANCE; typedef char* LPSTR;
 #define WINAPI
+#define _In_
+#define _In_opt_
 #define TRUE 1
 #define FALSE 0
 #ifndef NULL
 #define NULL 0
+int SetChangeScreenModeGraphicsSystemResetFlag(int);
 #endif
 #define MB_OK 0
 struct VECTOR { float x, y, z; };
 struct COLOR_U8 { unsigned char b, g, r, a; };
+struct COLOR_F { float r, g, b, a; };
 struct VERTEX3D { VECTOR pos; VECTOR norm; COLOR_U8 dif; COLOR_U8 spc; float u, v; float su, sv; };
 #define DX_PI_F 3.14159265f
 enum { DX_BLENDMODE_NOBLEND, DX_BLENDMODE_ALPHA, DX_BLENDMODE_ADD, DX_SCREEN_BACK=-2,
@@ -23,7 +27,7 @@ enum { PAD_INPUT_DOWN=1, PAD_INPUT_LEFT=2, PAD_INPUT_RIGHT=4, PAD_INPUT_UP=8, PA
  PAD_INPUT_L=1024, PAD_INPUT_START=2048 };
 enum { MOUSE_INPUT_LEFT=1, MOUSE_INPUT_RIGHT=2 };
 enum { KEY_INPUT_ESCAPE, KEY_INPUT_SPACE, KEY_INPUT_RETURN, KEY_INPUT_UP, KEY_INPUT_DOWN, KEY_INPUT_LEFT, KEY_INPUT_RIGHT,
- KEY_INPUT_W, KEY_INPUT_A, KEY_INPUT_S, KEY_INPUT_D, KEY_INPUT_R };
+ KEY_INPUT_W, KEY_INPUT_A, KEY_INPUT_S, KEY_INPUT_D, KEY_INPUT_R, KEY_INPUT_Z };
 VECTOR VGet(float x, float y, float z); VECTOR VAdd(VECTOR a, VECTOR b); VECTOR VSub(VECTOR a, VECTOR b);
 VECTOR VScale(VECTOR a, float s); float VDot(VECTOR a, VECTOR b); float VSize(VECTOR a);
 unsigned int GetColor(int r, int g, int b); COLOR_U8 GetColorU8(int r, int g, int b, int a);
@@ -58,3 +62,9 @@ int DrawCube3D(VECTOR,VECTOR,unsigned int,unsigned int,int); int DrawSphere3D(VE
 int DrawCapsule3D(VECTOR,VECTOR,float,int,unsigned int,unsigned int,int);
 int DrawBillboard3D(VECTOR,float,float,float,float,int,int,int ReverseXFlag=0,int ReverseYFlag=0);
 int DrawPolygon3D(const VERTEX3D*,int,int,int);
+int DrawCone3D(VECTOR,VECTOR,float,int,unsigned int,unsigned int,int);
+int SetLightDirection(VECTOR); int SetGlobalAmbientLight(COLOR_F); COLOR_F GetColorF(float,float,float,float);
+int GetNowCount(int UseRDTSCFlag=0);
+int SetCameraScreenCenter(float,float);
+int SetMainWindowText(const char*); int GetDefaultState(int*,int*,int*,int* RefreshRate=0); int SetWindowSizeExtendRate(double,double ExRateY=-1.0);
+int SetChangeScreenModeGraphicsSystemResetFlag(int);

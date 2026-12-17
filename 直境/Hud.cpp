@@ -2,6 +2,7 @@
 #include "Hud.h"
 #include "Input.h"
 #include "UI.h"
+#include "Capture.h"   // 自動プレイ（紹介動画用）
 
 // ============================================================
 // 内部定数
@@ -59,7 +60,7 @@ void Hud::Update(void)
         Input::IsPadPressed(PAD_INPUT_L) ||
         Input::IsPadPressed(PAD_INPUT_B); // A ボタンはジャンプに使うため B / L で減速
     const bool keyPressed = (CheckHitKey(KEY_INPUT_Z) != 0);
-    pressed_ = mousePressed || keyPressed || padPressed;
+    pressed_ = Demo::IsActive() ? Demo::SlowHeld() : (mousePressed || keyPressed || padPressed);
 
     // ---- エネルギー ----
     // 空になったら、少し回復するまで使えない（押しっぱなしで小刻みに使えないように）

@@ -95,6 +95,16 @@ bool Game::IsOverGap(float x)
     return false;
 }
 
+float Game::GetPadPower(float x)
+{
+    for (const auto& t : traps)
+    {
+        const float power = t.GetPadPower(x);
+        if (power > 0.0f) return power;
+    }
+    return 0.0f;
+}
+
 // ============================================================
 // プレイヤーの更新（ジャンプアクションの物理）
 // プレイヤーは時間減速の影響を受けない（世界だけが遅くなる）
@@ -146,6 +156,17 @@ int Game::UpdatePlayer(bool jumpTriggered, bool jumpHeld)
         vy = 0.0f;
         s_grounded = true;
         if (!wasGrounded) events |= EVENT_LAND;
+
+        // ジャンプ台の上に乗ったら、高く飛び上がる（ジャンプ回数には数えない）
+        const float padPower = GetPadPower(nextX);
+        if (padPower > 0.0f)
+        {
+            vy = padPower;
+            s_grounded = false;
+            s_coyoteTimer = 0;
+            s_canCutJump = false; // ボタンを離しても弱まらない
+            events |= EVENT_PAD;
+        }
     }
 
     // ---- 穴に落ちた ----
@@ -181,6 +202,8 @@ Game::DeathCause Game::CheckTrapHit(void)
             case TRAP_PENDULUM: return DEATH_PENDULUM;
             case TRAP_LASER:    return DEATH_LASER;
             case TRAP_SWEEPER:  return DEATH_SWEEPER;
+            case TRAP_CRUSHER:  return DEATH_CRUSHER;
+            case TRAP_BARRIER:  return DEATH_BARRIER;
             default:            return DEATH_FALL;
             }
         }

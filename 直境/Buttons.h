@@ -20,8 +20,8 @@ public:
     static constexpr float BTN_HEIGHT = 68.0f * Config::UI_SCALE;  // 標準ボタンの高さ
 
     // ---- 定数：メインメニュー ----
-    static constexpr float MAIN_MENU_START_Y = 320.0f * Config::UI_SCALE; // メニュー開始Y
-    static constexpr float MAIN_MENU_GAP_Y = 85.0f * Config::UI_SCALE;  // メニュー行間
+    static constexpr float MAIN_MENU_START_Y = 300.0f * Config::UI_SCALE; // メニュー開始Y
+    static constexpr float MAIN_MENU_GAP_Y = 80.0f * Config::UI_SCALE;  // メニュー行間
 
     // ---- 定数：終了確認ダイアログ ----
     static constexpr float DIALOG_BTN_WIDTH = 160.0f * Config::UI_SCALE; // ダイアログボタン幅
@@ -53,6 +53,17 @@ public:
     static constexpr float PAUSE_MENU_START_Y = 260.0f * Config::UI_SCALE; // ポーズメニュー開始Y
     static constexpr float PAUSE_MENU_GAP_Y = 90.0f * Config::UI_SCALE;  // ポーズメニュー行間
 
+    // ---- 定数：設定画面 ----
+    static constexpr int   SETTING_ROWS = 4;                                // 設定項目の数
+    static constexpr float SETTING_ROW_W = 760.0f * Config::UI_SCALE;       // 1 行の幅
+    static constexpr float SETTING_ROW_H = 64.0f * Config::UI_SCALE;        // 1 行の高さ
+    static constexpr float SETTING_START_Y = 150.0f * Config::UI_SCALE;     // 最初の行の Y
+    static constexpr float SETTING_GAP_Y = 82.0f * Config::UI_SCALE;        // 行の間隔
+    static constexpr float SETTING_VALUE_X = 380.0f * Config::UI_SCALE;     // 行の左端から値の欄までの距離
+    static constexpr float SETTING_ARROW_W = 56.0f * Config::UI_SCALE;      // ◀ ▶ ボタンの幅
+    static constexpr float SETTING_ARROW_PAD = 8.0f * Config::UI_SCALE;     // ◀ ▶ ボタンと行の枠の隙間
+    static constexpr float SETTING_BACK_Y = 500.0f * Config::UI_SCALE;      // 「戻る」ボタンの Y
+
     // ---- 定数：クリア・ゲームオーバー画面 ----
     static constexpr float RESULT_BTN_WIDTH = 220.0f * Config::UI_SCALE; // リザルトボタン幅
     static constexpr float RESULT_BTN_Y = 540.0f * Config::UI_SCALE; // リザルトボタンY
@@ -61,7 +72,14 @@ public:
     // ---- ボタン実体（メインメニュー）----
     static Button btnStart;       // ゲーム開始
     static Button btnLevelSelect; // レベル選択
-    static Button btnSettings;    // ゲーム終了
+    static Button btnOptions;     // 設定
+    static Button btnExit;        // ゲーム終了
+
+    // ---- ボタン実体（設定画面）----
+    static Button btnSettingRows[SETTING_ROWS];  // 各行（フォーカス・ホバー用）
+    static Button btnSettingLeft[SETTING_ROWS];  // ◀（値を減らす）
+    static Button btnSettingRight[SETTING_ROWS]; // ▶（値を増やす）
+    static Button btnSettingBack;                // 戻る
 
     // ---- ボタン実体（レベル選択）----
     static Button btnBack;                             // 戻る

@@ -22,6 +22,8 @@ SoundManager::SoundManager()
     : currentBgmHandle_(-1)
     , baseFreq_(DEFAULT_FREQUENCY)
     , currentFreq_(0)
+    , bgmVolume_(BGM_VOLUME)
+    , seVolume_(SE_VOLUME)
 {
     for (int i = 0; i < SE_NUM; i++)
     {
@@ -47,7 +49,7 @@ bool SoundManager::Init()
         }
         else
         {
-            ChangeVolumeSoundMem(SE_VOLUME, seHandles_[i]);
+            ChangeVolumeSoundMem(seVolume_, seHandles_[i]);
         }
     }
     return ok;
@@ -66,7 +68,7 @@ void SoundManager::PlayBgm(int handle)
     StopBgm(); // 既存のBGMを止める
     currentBgmHandle_ = handle;
 
-    ChangeVolumeSoundMem(BGM_VOLUME, currentBgmHandle_);
+    ChangeVolumeSoundMem(bgmVolume_, currentBgmHandle_);
 
     // ファイル本来の周波数を基準にする（44.1kHz 以外の音源でも音程が狂わないように）
     ResetFrequencySoundMem(currentBgmHandle_);
@@ -109,4 +111,25 @@ void SoundManager::PlaySe(SeId id)
         return;
     }
     PlaySoundMem(seHandles_[id], DX_PLAYTYPE_BACK, TRUE);
+}
+
+// ============================================================
+// 音量
+// ============================================================
+void SoundManager::SetVolumes(int bgmVolume, int seVolume)
+{
+    bgmVolume_ = bgmVolume;
+    seVolume_ = seVolume;
+
+    if (currentBgmHandle_ != -1)
+    {
+        ChangeVolumeSoundMem(bgmVolume_, currentBgmHandle_);
+    }
+    for (int i = 0; i < SE_NUM; i++)
+    {
+        if (seHandles_[i] != -1)
+        {
+            ChangeVolumeSoundMem(seVolume_, seHandles_[i]);
+        }
+    }
 }

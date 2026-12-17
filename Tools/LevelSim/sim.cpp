@@ -1,19 +1,4 @@
-﻿// 直境 のステージ検証シミュレーター（開発用。ゲーム本体には含めない）
-//
-// 使い方（「x64 Native Tools Command Prompt for VS」で）：
-//   build.bat            … ビルド（LevelSim.exe ができる）
-//   LevelSim.exe         … 全ステージを検証
-//   LevelSim.exe 5       … ステージ 5 だけ
-//   LevelSim.exe 5 noslow… 時間減速を使わずに解けるか
-//
-// 出力：
-//   no-input  … 何も操作しないとどこでミスするか（序盤で死ぬ＝ちゃんと遊ばせている）
-//   pareto    … (ジャンプ数, 減速秒数) の最良の組み合わせ（これより少なくはできない）
-//   3-STAR    … Config.cpp の parSlow / parJumps で★3 が取れるか
-//
-// ※ プレイヤーの物理と時間減速は Game::UpdatePlayer / Hud::Update と同じ式を書き写している。
-//   そちらを変更したら、このファイルも合わせて変更すること。
-//   R（プレイヤー半径）は Game::PLAYER_RADIUS と同じ値にすること。
+﻿// 直境 の関卡検証シミュレーター（開発用。ゲーム本体には含めない）
 //
 // ・関卡データは本物の Config.cpp、罠の当たり判定は本物の Trap.cpp を使う
 // ・プレイヤーの物理と時間減速は Game::UpdatePlayer / Hud::Update と同じ式
@@ -43,6 +28,7 @@ int SetUseLighting(int) { return 0; }
 int DrawCube3D(VECTOR, VECTOR, unsigned int, unsigned int, int) { return 0; }
 int DrawSphere3D(VECTOR, float, int, unsigned int, unsigned int, int) { return 0; }
 int DrawCapsule3D(VECTOR, VECTOR, float, int, unsigned int, unsigned int, int) { return 0; }
+int DrawLine3D(VECTOR, VECTOR, unsigned int) { return 0; }
 
 // ---- Game.h / Hud / Config と同じ定数 ----
 const float RUN_SPEED = 8.0f, GRAVITY = 0.8f, JUMP_POWER = 16.0f, JUMP_CUT = 0.5f;
@@ -74,7 +60,7 @@ static bool Hit(float px, float py, float W)
     for (size_t i = 0; i < datas.size(); i++)
     {
         TrapData d = datas[i];
-        d.phase = d.phase + d.p2 * W;
+        d.phase = d.phase + d.p2 * W; // Trap::Init が 0～2π に直す
         // Trap::Update と同じ正規化はしなくても sin/cos は同じ
         Trap t; t.Init(d);
         if (t.CheckHit(px, py, R)) return true;
@@ -106,7 +92,18 @@ static bool Step(St& s, float& W, int frame, bool jumpTrig, bool slowPressed)
     const float nx = (frame + 1) * RUN_SPEED;
     float ny = s.y + vy;
     s.grounded = false;
-    if (!OverGap(nx) && ny <= R && ny > R - FALL_LIMIT) { ny = R; vy = 0.0f; s.grounded = true; }
+    if (!OverGap(nx) && ny <= R && ny > R - FALL_LIMIT)
+    {
+        ny = R; vy = 0.0f; s.grounded = true;
+        // ジャンプ台（Game::UpdatePlayer と同じ）
+        for (auto& d : datas)
+        {
+            if (d.type == TRAP_JUMPPAD && nx >= d.x && nx <= d.x + d.p1)
+            {
+                vy = d.p2; s.grounded = false; s.coyote = 0; s.cut = false; break;
+            }
+        }
+    }
     const bool fell = ny < R - FALL_LIMIT;
     s.y = ny; s.vy = vy;
 

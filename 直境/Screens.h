@@ -34,6 +34,8 @@ public:
     static constexpr float TITLE_CAT_WORLD_X = -100000.0f; // 街と重ならない、離れた場所に置く
     static constexpr float TITLE_CAT_CAM_DIST = 480.0f;    // カメラまでの距離（小さいほど大きく映る）
     static constexpr float TITLE_CAT_CAM_HEIGHT = 70.0f;   // カメラの高さ（ボールの中心から）
+    static constexpr float SETTINGS_CAT_SCREEN_X = Config::SCREEN_W - 150.0f * Config::UI_SCALE; // 設定画面のプレビュー位置X
+    static constexpr float SETTINGS_CAT_SCREEN_Y = Config::SCREEN_H - 140.0f * Config::UI_SCALE; // 設定画面のプレビュー位置Y
     static constexpr float TITLE_CAT_FOV = 30.0f;          // 視野角（度）
     static constexpr float TITLE_CAT_SWAY = 0.45f;         // カメラが左右に回り込む角度（ラジアン）
     static constexpr float TITLE_CAT_ROLL_SPEED = 1.6f;    // ボールがその場で転がる速さ（ラジアン/秒）
@@ -104,6 +106,13 @@ public:
     static constexpr int PAUSE_HELP_Y = static_cast<int>(560 * Config::UI_SCALE);
     static constexpr int HELP_TEXT_SIZE = static_cast<int>(17 * Config::UI_SCALE);
 
+    // ---- 定数：設定画面 ----
+    static constexpr int SETTINGS_TITLE_Y = static_cast<int>(50 * Config::UI_SCALE);
+    static constexpr int SETTINGS_TITLE_SIZE = static_cast<int>(52 * Config::UI_SCALE);
+    static constexpr int SETTINGS_TEXT_SIZE = static_cast<int>(24 * Config::UI_SCALE);
+    static constexpr int SETTINGS_HINT_Y = static_cast<int>(600 * Config::UI_SCALE);
+    static constexpr int SETTINGS_PAD = static_cast<int>(22 * Config::UI_SCALE);
+
     // ---- メインメニュー ----
     static void UpdateMainMenu(void);
     static void DrawMainMenu(void);
@@ -128,6 +137,13 @@ public:
     static void UpdateOver(void);
     static void DrawOver(void);
 
+    // ---- 設定 ----
+    static void UpdateSettings(void);
+    static void DrawSettings(void);
+
+    // 画面が切り替わった直後に 1 回呼ぶ（最初に選ばれているボタンを決める）
+    static void OnStateEnter(GameState state);
+
 private:
     // ---- ポップアップの開閉状態 ----
     static bool s_exitConfirmOpen;
@@ -140,7 +156,9 @@ private:
 
     // ---- 内部ヘルパー ----
     static void DrawMenuBackground(void);  // 動く街の背景（タイトル・レベル選択）
-    static void DrawTitleCat(void);        // タイトル画面右下の猫（その場で転がるボール）
+    // 右下の猫（その場で転がるボール）。screenX/Y は画面上の中心
+    static void DrawTitleCat(bool facingCamera, float screenX = TITLE_CAT_SCREEN_X, float screenY = TITLE_CAT_SCREEN_Y);
+    static void ChangeSetting(int row, int delta); // 設定項目の値を変える（delta = -1 / +1）
     static void StartLevel(int index);     // ステージを読み込んでゲーム開始
     static void StartDeath(int cause);     // ミス演出の開始
     static void StartClear(void);          // クリア処理

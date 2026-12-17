@@ -35,13 +35,37 @@ namespace {
     {
         VECTOR origin; // 猫の原点（ボールの中心 + 弾み）
         float  k;      // 拡大率（実際の半径 ÷ BASE_RADIUS）
+        float  dir;    // 1 = カメラ（-X）を向く、-1 = 背中を向ける（Y 軸まわりに 180 度回す）
 
         VECTOR P(float x, float y, float z) const
         {
-            return VGet(origin.x + x * k, origin.y + y * k, origin.z + z * k);
+            return VGet(origin.x + x * k * dir, origin.y + y * k, origin.z + z * k * dir);
         }
         float R(float r) const { return r * k; }
     };
+
+    // 球のパーツの表面に沿った「しま模様」を 1 本描く
+    //  ・(cx, cy) を中心とする半径 sr の球の、高さ cy + dy の輪切りの円に沿って、
+    //    角度 -halfAngle ～ +halfAngle の弧をカプセルでつなぐ
+    //  ・角度 0 は +X（背中側）、PI は -X（顔側）
+    constexpr int STRIPE_SEGMENTS = 4; // しま 1 本をいくつのカプセルで作るか
+
+    void DrawStripe(const CatSpace& c, float cx, float cy, float sr, float dy,
+        float centerAngle, float halfAngle, float thickness, unsigned int color)
+    {
+        const float ring = sqrtf(sr * sr - dy * dy) - thickness * 0.35f; // 少し埋め込む
+        VECTOR prev = VGet(0.0f, 0.0f, 0.0f);
+        for (int i = 0; i <= STRIPE_SEGMENTS; i++)
+        {
+            const float a = centerAngle - halfAngle + 2.0f * halfAngle * i / STRIPE_SEGMENTS;
+            const VECTOR p = c.P(cx + cosf(a) * ring, cy + dy, sinf(a) * ring);
+            if (i > 0)
+            {
+                DrawCapsule3D(prev, p, c.R(thickness), CAPSULE_DIV, color, GetColor(0, 0, 0), TRUE);
+            }
+            prev = p;
+        }
+    }
 }
 
 // ============================================================
@@ -70,6 +94,7 @@ void CatBall::DrawCat(const Pose& pose)
 
     CatSpace c;
     c.k = pose.radius / BASE_RADIUS;
+    c.dir = pose.facingCamera ? 1.0f : -1.0f;
     c.origin = VGet(pose.center.x, pose.center.y + offsetY * c.k, pose.center.z);
 
     // ---- 色 ----
@@ -106,10 +131,20 @@ void CatBall::DrawCat(const Pose& pose)
     DrawSphere3D(c.P(-7.2f, 6.0f, 2.6f), c.R(4.5f), SPHERE_DIV, cream, spec, TRUE);         // ほっぺ（左）
     DrawSphere3D(c.P(-7.2f, 6.0f, -2.6f), c.R(4.5f), SPHERE_DIV, cream, spec, TRUE);        // ほっぺ（右）
 
-    // 額のしま模様
-    DrawSphere3D(c.P(-6.0f, 15.0f, 0.0f), c.R(2.0f), SPHERE_DIV, orangeDark, noSpec, TRUE);
-    DrawSphere3D(c.P(-5.0f, 15.5f, 3.0f), c.R(1.6f), SPHERE_DIV, orangeDark, noSpec, TRUE);
-    DrawSphere3D(c.P(-5.0f, 15.5f, -3.0f), c.R(1.6f), SPHERE_DIV, orangeDark, noSpec, TRUE);
+    // 背中と頭の後ろのしま模様（背中を向けている時によく見える）
+    const float BACK = 0.0f;          // 背中側の角度
+    const float FACE = DX_PI_F;       // 顔側の角度
+    DrawStripe(c, -1.0f, 9.0f, 10.0f, 6.0f, BACK, 0.75f, 1.2f, orangeDark);   // 頭の後ろ（上）
+    DrawStripe(c, -1.0f, 9.0f, 10.0f, 2.0f, BACK, 0.85f, 1.2f, orangeDark);   // 頭の後ろ（下）
+    DrawStripe(c, -1.0f, -3.0f, 9.0f, 3.0f, BACK, 0.80f, 1.3f, orangeDark);   // 肩
+    DrawStripe(c, 1.0f, -11.0f, 11.5f, 5.0f, BACK, 0.85f, 1.4f, orangeDark);  // 背中（上）
+    DrawStripe(c, 1.0f, -11.0f, 11.5f, 0.5f, BACK, 0.90f, 1.4f, orangeDark);  // 背中（中）
+    DrawStripe(c, 1.0f, -11.0f, 11.5f, -4.0f, BACK, 0.85f, 1.4f, orangeDark); // 背中（下）
+
+    // 額のしま模様（M の字のように短い 3 本）
+    DrawStripe(c, -1.0f, 9.0f, 10.0f, 6.5f, FACE + 0.30f, 0.10f, 0.9f, orangeDark);
+    DrawStripe(c, -1.0f, 9.0f, 10.0f, 6.5f, FACE - 0.30f, 0.10f, 0.9f, orangeDark);
+    DrawStripe(c, -1.0f, 9.0f, 10.0f, 7.5f, FACE, 0.12f, 0.9f, orangeDark);
 
     // 耳（外側はオレンジ、内側はピンク）
     for (int side = -1; side <= 1; side += 2)

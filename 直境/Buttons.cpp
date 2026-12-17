@@ -7,7 +7,13 @@
 // ---- メインメニュー ----
 Button Buttons::btnStart;
 Button Buttons::btnLevelSelect;
-Button Buttons::btnSettings;
+Button Buttons::btnOptions;
+Button Buttons::btnExit;
+// ---- 設定画面 ----
+Button Buttons::btnSettingRows[Buttons::SETTING_ROWS];
+Button Buttons::btnSettingLeft[Buttons::SETTING_ROWS];
+Button Buttons::btnSettingRight[Buttons::SETTING_ROWS];
+Button Buttons::btnSettingBack;
 
 // ---- レベル選択 ----
 Button Buttons::btnBack;
@@ -75,9 +81,29 @@ void Buttons::Init(void)
         centerX - BTN_WIDTH / 2, MAIN_MENU_START_Y + MAIN_MENU_GAP_Y,
         BTN_WIDTH, BTN_HEIGHT, "レベル 選択", ButtonStyle::BTN_OUTLINE);
 
-    btnSettings = UI::MakeButton(
+    btnOptions = UI::MakeButton(
         centerX - BTN_WIDTH / 2, MAIN_MENU_START_Y + MAIN_MENU_GAP_Y * 2,
+        BTN_WIDTH, BTN_HEIGHT, "設定", ButtonStyle::BTN_OUTLINE);
+    btnExit = UI::MakeButton(
+        centerX - BTN_WIDTH / 2, MAIN_MENU_START_Y + MAIN_MENU_GAP_Y * 3,
         BTN_WIDTH, BTN_HEIGHT, "ゲーム 終了", ButtonStyle::BTN_OUTLINE);
+
+    // ---- 設定画面（行・◀▶・戻る）----
+    const float rowX = centerX - SETTING_ROW_W / 2;
+    for (int i = 0; i < SETTING_ROWS; i++)
+    {
+        const float rowY = SETTING_START_Y + SETTING_GAP_Y * i;
+        btnSettingRows[i] = UI::MakeButton(rowX, rowY, SETTING_ROW_W, SETTING_ROW_H, "", ButtonStyle::BTN_OUTLINE);
+        btnSettingLeft[i] = UI::MakeButton(
+            rowX + SETTING_VALUE_X, rowY + SETTING_ARROW_PAD,
+            SETTING_ARROW_W, SETTING_ROW_H - SETTING_ARROW_PAD * 2, "", ButtonStyle::BTN_OUTLINE);
+        btnSettingRight[i] = UI::MakeButton(
+            rowX + SETTING_ROW_W - SETTING_ARROW_W - SETTING_ARROW_PAD, rowY + SETTING_ARROW_PAD,
+            SETTING_ARROW_W, SETTING_ROW_H - SETTING_ARROW_PAD * 2, "", ButtonStyle::BTN_OUTLINE);
+    }
+    btnSettingBack = UI::MakeButton(
+        centerX - BTN_WIDTH / 2, SETTING_BACK_Y,
+        BTN_WIDTH, BTN_HEIGHT, "戻る", ButtonStyle::BTN_OUTLINE);
 
     // ---- 終了確認ダイアログ ----
     btnExitConfirm = UI::MakeButton(

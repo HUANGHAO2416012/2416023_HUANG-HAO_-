@@ -573,3 +573,15 @@ void UI::DrawPanel(int x1, int y1, int x2, int y2, unsigned int accent)
     // 左上の差し色（マゼンタ）
     DrawLineAA(fx1 + fc + 4.0f, fy1 - 4.0f, fx1 + fc * 4.0f, fy1 - 4.0f, Config::COL_MAGENTA(), t);
 }
+
+// ============================================================
+// マウスがボタンの上にあるか（キーボード操作のフォーカスを合わせるのに使う）
+// ============================================================
+bool UI::IsMouseOver(const Button& btn)
+{
+    int mx = 0, my = 0;
+    GetMousePoint(&mx, &my);
+    const float fx = static_cast<float>(mx);
+    const float fy = static_cast<float>(my);
+    return fx >= btn.x && fx <= btn.x + btn.w && fy >= btn.y && fy <= btn.y + btn.h;
+}

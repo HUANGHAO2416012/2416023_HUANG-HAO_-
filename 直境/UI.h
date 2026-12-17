@@ -101,6 +101,7 @@ public:
     static Button MakeButton(float x, float y, float w, float h,
         const char* label, ButtonStyle style);
     static void UpdateButton(Button& btn);
+    static bool IsMouseOver(const Button& btn); // マウスがボタンの上にあるか
     static void DrawButton(const Button& btn);
 
     // ---- テキスト ----

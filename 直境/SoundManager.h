@@ -45,9 +45,14 @@ public:
     // ---- 効果音 ----
     void PlaySe(SeId id);
 
+    // ---- 音量（0～255）。再生中の BGM にもすぐ反映する ----
+    void SetVolumes(int bgmVolume, int seVolume);
+
 private:
     int currentBgmHandle_;
     int baseFreq_;             // BGM の元の周波数（ピッチ 1.0 の時）
     int currentFreq_;          // 現在設定されている周波数
     int seHandles_[SE_NUM];    // 効果音のハンドル
+    int bgmVolume_;            // BGM の音量（0～255）
+    int seVolume_;             // 効果音の音量（0～255）
 };

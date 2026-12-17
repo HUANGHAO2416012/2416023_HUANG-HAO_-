@@ -10,6 +10,8 @@
 #include "Stage.h"
 #include "Effects.h"
 #include "CatBall.h"
+#include "Settings.h"
+#include "Capture.h"   // 録画・自動プレイ（紹介動画用）
 
 // ============================================================
 // 静的メンバ変数の実体定義
@@ -48,49 +50,66 @@ namespace {
     int s_clearFocus = -1;
     int s_overFocus = -1;
 
-    // list の中でフォーカスを移動し、各ボタンの focused を設定する。
-    // columns: 1 行に並ぶボタン数（上下キーはこの数だけ、左右キーは 1 つ移動する）
-    // 無効（ロック中）のボタンは飛ばす。マウスを動かすとフォーカスは解除される。
-    void NavigateFocus(Button* const list[], int count, int& focus, int columns)
+    // list の中でフォーカスを動かし、各ボタンの focused を設定する。
+    // ・フォーカスは常にどれか 1 つのボタンにある（キーボードだけでもすぐ操作できる）
+    // ・マウスを動かしてボタンに乗せると、そのボタンにフォーカスが移る
+    // ・columns : 1 行に並ぶボタン数（↑↓ はこの数だけ、←→ は 1 つ移動する）
+    // ・horizontal : false なら ←→ ではフォーカスを動かさない（設定画面で値の変更に使うため）
+    // ・縦 1 列のメニューでは、端まで行くと反対側に回り込む
+    // ・無効（ロック中）のボタンは飛ばす
+    void NavigateFocus(Button* const list[], int count, int& focus, int columns, bool horizontal = true)
     {
         static int s_prevMouseX = -1;
         static int s_prevMouseY = -1;
         int mx = 0, my = 0;
         GetMousePoint(&mx, &my);
-        if (mx != s_prevMouseX || my != s_prevMouseY)
-        {
-            focus = -1;
-        }
+        const bool mouseMoved = (mx != s_prevMouseX || my != s_prevMouseY);
         s_prevMouseX = mx;
         s_prevMouseY = my;
 
-        if (focus >= count) focus = -1;
-
-        int step = 0;
-        if (Input::MenuDown())       step = columns;
-        else if (Input::MenuUp())    step = -columns;
-        else if (Input::MenuRight()) step = 1;
-        else if (Input::MenuLeft())  step = -1;
-
         const int before = focus;
-        if (step != 0)
+
+        // フォーカスが無効な位置なら、最初の有効なボタンにする
+        if (focus < 0 || focus >= count || !list[focus]->enabled)
         {
-            if (focus < 0)
+            focus = -1;
+            for (int i = 0; i < count; i++)
             {
-                // 最初の操作では先頭の有効なボタンを選ぶ
-                for (int i = 0; i < count; i++)
-                {
-                    if (list[i]->enabled) { focus = i; break; }
-                }
-            }
-            else
-            {
-                int next = focus + step;
-                while (next >= 0 && next < count && !list[next]->enabled) next += step;
-                if (next >= 0 && next < count) focus = next;
+                if (list[i]->enabled) { focus = i; break; }
             }
         }
-        if (focus != before && focus >= 0)
+
+        // マウスが乗っているボタンにフォーカスを移す
+        if (mouseMoved)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                if (list[i]->enabled && UI::IsMouseOver(*list[i])) { focus = i; break; }
+            }
+        }
+
+        // キーボード / パッドで移動
+        int step = 0;
+        if (Input::MenuDown())                     step = columns;
+        else if (Input::MenuUp())                  step = -columns;
+        else if (horizontal && Input::MenuRight()) step = 1;
+        else if (horizontal && Input::MenuLeft())  step = -1;
+
+        if (step != 0 && focus >= 0)
+        {
+            const bool wrap = (columns == 1);
+            int next = focus;
+            for (int tries = 0; tries < count; tries++)
+            {
+                next += step;
+                if (wrap) next = (next + count) % count;
+                if (next < 0 || next >= count) { next = focus; break; } // 端で止まる
+                if (list[next]->enabled) break;
+            }
+            focus = next;
+        }
+
+        if (focus != before && before >= 0 && focus >= 0)
         {
             Game::soundManager.PlaySe(SE_SELECT);
         }
@@ -145,6 +164,8 @@ namespace {
         case Game::DEATH_LASER:    return "SLICED BY LASER GATE";
         case Game::DEATH_SWEEPER:  return "SWEPT OFF THE TRACK";
         case Game::DEATH_FALL:     return "FELL INTO THE VOID";
+        case Game::DEATH_CRUSHER:  return "CRUSHED BY THE PRESS";
+        case Game::DEATH_BARRIER:  return "CRASHED INTO A BARRIER";
         default:                   return "SIGNAL LOST";
         }
     }
@@ -156,7 +177,9 @@ namespace {
         case Game::DEATH_PENDULUM: return "TIP: 振り子が横に振れた瞬間を狙おう。Z で時間を遅くできる";
         case Game::DEATH_LASER:    return "TIP: ビームが高い時は下をくぐれる。低い時はジャンプで越えよう";
         case Game::DEATH_SWEEPER:  return "TIP: 黄色いバーは跳び越えられる。ボタンを長押しで高く跳ぶ";
-        case Game::DEATH_FALL:     return "TIP: 赤いラインの手前でジャンプ。長押しで遠くまで跳べる";
+        case Game::DEATH_FALL:     return "TIP: 赤いラインの手前でジャンプ。長い穴の前には緑のジャンプ台がある";
+        case Game::DEATH_CRUSHER:  return "TIP: プレスは跳んでも越えられない。Z で時間を遅らせ、上がった瞬間にくぐろう";
+        case Game::DEATH_BARRIER:  return "TIP: マゼンタに光る壁はジャンプで越えよう";
         default:                   return "TIP: R キーですぐにやり直せる";
         }
     }
@@ -193,11 +216,11 @@ void Screens::DrawMenuBackground(void)
 //  ・ボールはその場で転がり（中の猫は走っているように弾む）、
 //    カメラはゆっくり左右に回り込む
 // ============================================================
-void Screens::DrawTitleCat(void)
+void Screens::DrawTitleCat(bool facingCamera, float screenX, float screenY)
 {
     const float r = Game::PLAYER_RADIUS;
     const VECTOR center = VGet(TITLE_CAT_WORLD_X, r, 0.0f);
-    const float t = static_cast<float>(GetNowCount()) / 1000.0f;
+    const float t = static_cast<float>(Recorder::NowMs()) / 1000.0f;
 
     // ---- 専用カメラ（猫は -X を向いているので、-X 側から少し斜めに映す） ----
     const float yaw = sinf(t * 0.5f) * TITLE_CAT_SWAY;
@@ -205,7 +228,7 @@ void Screens::DrawTitleCat(void)
         sinf(yaw) * TITLE_CAT_CAM_DIST));
     SetCameraNearFar(10.0f, 3000.0f);
     SetupCamera_Perspective(TITLE_CAT_FOV * DX_PI_F / 180.0f);
-    SetCameraScreenCenter(TITLE_CAT_SCREEN_X, TITLE_CAT_SCREEN_Y);
+    SetCameraScreenCenter(screenX, screenY);
     SetCameraPositionAndTarget_UpVecY(camPos, center);
 
     // ---- 3D 描画の準備（メニューの UI の上に重ねるので Z バッファを消す） ----
@@ -222,6 +245,7 @@ void Screens::DrawTitleCat(void)
     pose.time = t;
     pose.vy = 0.0f;
     pose.grounded = true;
+    pose.facingCamera = facingCamera;
 
     // 猫
     CatBall::DrawCat(pose);
@@ -267,12 +291,13 @@ void Screens::UpdateMainMenu(void)
         return;
     }
 
-    Button* const menu[] = { &Buttons::btnStart, &Buttons::btnLevelSelect, &Buttons::btnSettings };
-    NavigateFocus(menu, 3, s_menuFocus, 1);
+    Button* const menu[] = { &Buttons::btnStart, &Buttons::btnLevelSelect, &Buttons::btnOptions, &Buttons::btnExit };
+    NavigateFocus(menu, 4, s_menuFocus, 1);
 
     UI::UpdateButton(Buttons::btnStart);
     UI::UpdateButton(Buttons::btnLevelSelect);
-    UI::UpdateButton(Buttons::btnSettings);
+    UI::UpdateButton(Buttons::btnOptions);
+    UI::UpdateButton(Buttons::btnExit);
 
     if (Pressed(Buttons::btnStart))
     {
@@ -287,7 +312,12 @@ void Screens::UpdateMainMenu(void)
         return;
     }
     if (Pressed(Buttons::btnLevelSelect)) Game::gameState = STATE_LEVEL_SELECT;
-    if (Pressed(Buttons::btnSettings))    s_exitConfirmOpen = true;
+    if (Pressed(Buttons::btnOptions))     Game::gameState = STATE_SETTINGS;
+    if (Pressed(Buttons::btnExit))
+    {
+        s_exitConfirmOpen = true;
+        s_exitFocus = 1; // 誤操作で終了しないよう、最初は「いいえ」を選んでおく
+    }
 }
 
 void Screens::DrawMainMenu(void)
@@ -300,10 +330,11 @@ void Screens::DrawMainMenu(void)
 
     UI::DrawButton(Buttons::btnStart);
     UI::DrawButton(Buttons::btnLevelSelect);
-    UI::DrawButton(Buttons::btnSettings);
+    UI::DrawButton(Buttons::btnOptions);
+    UI::DrawButton(Buttons::btnExit);
 
-    // 右下の猫
-    DrawTitleCat();
+    // 右下の猫（こちらを向いている）
+    DrawTitleCat(true);
 
     // バージョンと操作説明
     UI::DrawTextAt(MENU_VER_X, static_cast<int>(Config::SCREEN_H) - MENU_VER_Y_OFFSET,
@@ -343,6 +374,22 @@ void Screens::UpdateLevelSelect(void)
         levelList[i] = &Buttons::btnLevels[i];
     }
     NavigateFocus(levelList, Config::LEVEL_COUNT, s_levelFocus, Buttons::GRID_COLS);
+
+    // 開発用：Ctrl + 1～9 で、そのステージを自動プレイ（紹介動画の撮影用。ロック中でも可）
+    if (CheckHitKey(KEY_INPUT_LCONTROL) || CheckHitKey(KEY_INPUT_RCONTROL))
+    {
+        static const int DIGIT_KEYS[Config::LEVEL_COUNT] = {
+            KEY_INPUT_1, KEY_INPUT_2, KEY_INPUT_3, KEY_INPUT_4, KEY_INPUT_5,
+            KEY_INPUT_6, KEY_INPUT_7, KEY_INPUT_8, KEY_INPUT_9 };
+        for (int i = 0; i < Config::LEVEL_COUNT; i++)
+        {
+            if (CheckHitKey(DIGIT_KEYS[i]) && Demo::Start(i))
+            {
+                StartLevel(i);
+                return;
+            }
+        }
+    }
 
     for (int i = 0; i < Config::LEVEL_COUNT; i++)
     {
@@ -452,6 +499,7 @@ void Screens::StartLevel(int index)
 {
     Game::currentLevel = index;
     Game::LoadLevel(index);
+    if (Demo::IsActive()) Demo::Rewind(); // 自動プレイは最初の入力からやり直す
     Game::gameState = STATE_PLAY;
     s_goTimer = 0.0f;
     Game::soundManager.PlaySe(SE_COUNT); // 「3」
@@ -493,9 +541,12 @@ void Screens::StartClear(void)
     Game::finalStars = Game::CalcStars(level, Game::finalSlowUsed, Game::finalJumps);
 
     Game::newBest = Game::finalStars > Config::LEVEL_STARS[level];
-    if (Game::newBest) Config::LEVEL_STARS[level] = Game::finalStars;
-    if (level + 1 < Config::LEVEL_COUNT) Config::LEVEL_UNLOCKED[level + 1] = true;
-    Game::SaveProgress();
+    if (!Demo::IsActive()) // 自動プレイの結果は記録しない
+    {
+        if (Game::newBest) Config::LEVEL_STARS[level] = Game::finalStars;
+        if (level + 1 < Config::LEVEL_COUNT) Config::LEVEL_UNLOCKED[level + 1] = true;
+        Game::SaveProgress();
+    }
 
     // 演出：ゲートに飛び込んで光が弾ける
     Game::soundManager.PlaySe(SE_CLEAR);
@@ -561,6 +612,9 @@ void Screens::UpdatePlaying(void)
 
     Game::levelTimer += FRAME_TIME;
 
+    // 自動プレイ中は、このフレームの入力をデモデータから読む
+    if (Demo::IsActive()) Demo::Advance();
+
     // ---- 時間減速 ----
     Game::hud.Update();
     const float ts = Game::hud.GetTimeScale();
@@ -572,8 +626,8 @@ void Screens::UpdatePlaying(void)
     const bool mouseOnUi = Hud::IsMouseOnButton() || Buttons::btnPauseTop.hovered;
     const bool mouseTrig = UI::IsMouseClicked() && !mouseOnUi;
     const bool mouseHeld = ((GetMouseInput() & MOUSE_INPUT_LEFT) != 0) && !mouseOnUi;
-    const bool jumpTrig = Input::JumpTriggered() || mouseTrig;
-    const bool jumpHeld = Input::JumpHeld() || mouseHeld;
+    const bool jumpTrig = Demo::IsActive() ? Demo::JumpTriggered() : (Input::JumpTriggered() || mouseTrig);
+    const bool jumpHeld = Demo::IsActive() ? Demo::JumpHeld() : (Input::JumpHeld() || mouseHeld);
 
     // ---- プレイヤー（時間減速の影響を受けない） ----
     const int events = Game::UpdatePlayer(jumpTrig, jumpHeld);
@@ -582,6 +636,12 @@ void Screens::UpdatePlaying(void)
     {
         Game::soundManager.PlaySe(SE_JUMP);
         Effects::Burst(feet, 14, 0, 229, 255, 4.0f, 30.0f, 0.4f, false);
+    }
+    if (events & Game::EVENT_PAD)
+    {
+        Game::soundManager.PlaySe(SE_JUMP);
+        Effects::Burst(feet, 30, 80, 255, 160, 7.0f, 40.0f, 0.6f, false);
+        Effects::Shake(6.0f);
     }
     if (events & Game::EVENT_LAND)
     {
@@ -651,9 +711,10 @@ void Screens::DrawGameWorld(void)
     pose.center = Game::player.GetPos3D();
     pose.radius = pr;
     pose.roll = Game::player.GetRollAngle();
-    pose.time = static_cast<float>(GetNowCount()) / 1000.0f; // 猫の動きは実時間（減速の影響を受けない）
+    pose.time = static_cast<float>(Recorder::NowMs()) / 1000.0f; // 猫の動きは実時間（減速の影響を受けない）
     pose.vy = Game::player.GetVY();
     pose.grounded = Game::IsGrounded() && Game::countdownTimer <= 0.0f;
+    pose.facingCamera = !Settings::catFacesForward; // 設定画面で選べる（初期値は背中を向ける）
 
     // 猫（不透明）
     if (Game::player.IsVisible())
@@ -868,6 +929,7 @@ void Screens::UpdateOver(void)
     Effects::Update(1.0f);
 
     if (Input::RetryTriggered()) { StartLevel(Game::currentLevel); return; }
+    if (Input::PauseTriggered()) { Game::gameState = STATE_TITLE; return; } // ESC でタイトルへ
 
     Button* const overList[] = { &Buttons::btnOverRetry, &Buttons::btnOverMenu };
     NavigateFocus(overList, 2, s_overFocus, 2);
@@ -891,4 +953,222 @@ void Screens::DrawOver(void)
 
     UI::DrawButton(Buttons::btnOverRetry);
     UI::DrawButton(Buttons::btnOverMenu);
+}
+
+// ============================================================
+//  設定
+//  行 0：画面モード（フルスクリーン / ウィンドウ）
+//  行 1：BGM の音量
+//  行 2：効果音の音量
+//  行 3：ゲーム中の猫の向き（背中 / 正面）
+//  最後：戻る
+//  ↑↓ で行を選び、←→（または ◀ ▶ のクリック）で値を変える。値はすぐ保存される。
+// ============================================================
+namespace {
+    int s_settingsFocus = 0;
+
+    const char* const SETTING_LABELS[Buttons::SETTING_ROWS] = {
+        "画面モード",
+        "BGM 音量",
+        "効果音 音量",
+        "猫の向き（プレイ中）",
+    };
+
+    // ◀ / ▶ の三角形
+    void DrawArrow(const Button& b, bool right, bool highlight)
+    {
+        const float cx = b.x + b.w * 0.5f;
+        const float cy = b.y + b.h * 0.5f;
+        const float s = b.h * 0.28f;
+        const unsigned int col = highlight ? Config::COL_WHITE() : Config::COL_CYAN();
+        if (right) DrawTriangleAA(cx - s * 0.6f, cy - s, cx - s * 0.6f, cy + s, cx + s * 0.8f, cy, col, TRUE);
+        else       DrawTriangleAA(cx + s * 0.6f, cy - s, cx + s * 0.6f, cy + s, cx - s * 0.8f, cy, col, TRUE);
+    }
+}
+
+void Screens::ChangeSetting(int row, int delta)
+{
+    switch (row)
+    {
+    case 0: // 画面モード（どちらに押しても切り替え）
+        Settings::fullscreen = !Settings::fullscreen;
+        Settings::ApplyDisplayMode(false);
+        break;
+    case 1: // BGM
+        Settings::bgmVolume += delta;
+        if (Settings::bgmVolume < 0) Settings::bgmVolume = 0;
+        if (Settings::bgmVolume > Settings::VOLUME_MAX) Settings::bgmVolume = Settings::VOLUME_MAX;
+        Settings::ApplyVolume();
+        break;
+    case 2: // 効果音（変えた音量で鳴らして確かめられるようにする）
+        Settings::seVolume += delta;
+        if (Settings::seVolume < 0) Settings::seVolume = 0;
+        if (Settings::seVolume > Settings::VOLUME_MAX) Settings::seVolume = Settings::VOLUME_MAX;
+        Settings::ApplyVolume();
+        Game::soundManager.PlaySe(SE_JUMP);
+        break;
+    case 3: // 猫の向き
+        Settings::catFacesForward = !Settings::catFacesForward;
+        break;
+    default:
+        break;
+    }
+    Settings::Save();
+}
+
+void Screens::UpdateSettings(void)
+{
+    s_menuTime += FRAME_TIME;
+    Game::soundManager.PlayBgm(Game::bgmMenuHandle);
+
+    if (Input::MenuCancel()) { Game::gameState = STATE_TITLE; return; }
+
+    // 行 4 つ + 戻る を縦に並べてフォーカス移動（←→ は値の変更に使う）
+    Button* list[Buttons::SETTING_ROWS + 1];
+    for (int i = 0; i < Buttons::SETTING_ROWS; i++) list[i] = &Buttons::btnSettingRows[i];
+    list[Buttons::SETTING_ROWS] = &Buttons::btnSettingBack;
+    NavigateFocus(list, Buttons::SETTING_ROWS + 1, s_settingsFocus, 1, false);
+
+    for (int i = 0; i < Buttons::SETTING_ROWS; i++)
+    {
+        UI::UpdateButton(Buttons::btnSettingLeft[i]);
+        UI::UpdateButton(Buttons::btnSettingRight[i]);
+        UI::UpdateButton(Buttons::btnSettingRows[i]);
+
+        int delta = 0;
+        if (Buttons::btnSettingLeft[i].clicked)       delta = -1; // ◀ をクリック
+        else if (Buttons::btnSettingRight[i].clicked) delta = +1; // ▶ をクリック
+        else if (Buttons::btnSettingRows[i].clicked)
+        {
+            // 行をクリック / Enter：切り替え式の項目だけ切り替える
+            if (i == 0 || i == 3) delta = +1;
+        }
+
+        // フォーカス中の行は ←→ でも変えられる
+        if (s_settingsFocus == i)
+        {
+            if (Input::MenuLeft())  delta = -1;
+            if (Input::MenuRight()) delta = +1;
+        }
+
+        if (delta != 0)
+        {
+            Game::soundManager.PlaySe(SE_SELECT);
+            ChangeSetting(i, delta);
+        }
+    }
+
+    UI::UpdateButton(Buttons::btnSettingBack);
+    if (Pressed(Buttons::btnSettingBack)) { Game::gameState = STATE_TITLE; return; }
+}
+
+void Screens::DrawSettings(void)
+{
+    DrawMenuBackground();
+    UI::DrawCenteredGlowText("SETTINGS", SETTINGS_TITLE_Y, Config::COL_CYAN(), SETTINGS_TITLE_SIZE);
+
+    char buf[MAX_STRING_BUFFER];
+    for (int i = 0; i < Buttons::SETTING_ROWS; i++)
+    {
+        const Button& row = Buttons::btnSettingRows[i];
+        const bool active = row.focused;
+        const int x1 = static_cast<int>(row.x);
+        const int y1 = static_cast<int>(row.y);
+        const int x2 = static_cast<int>(row.x + row.w);
+        const int y2 = static_cast<int>(row.y + row.h);
+        const int textY = y1 + (y2 - y1 - SETTINGS_TEXT_SIZE) / 2;
+
+        UI::DrawPanel(x1, y1, x2, y2, active ? Config::COL_CYAN() : Config::COL_CYAN_DIM());
+        if (active)
+        {
+            SetDrawBlendMode(DX_BLENDMODE_ADD, 40);
+            DrawBox(x1, y1, x2, y2, Config::COL_CYAN(), TRUE);
+            SetDrawBlendMode(DX_BLENDMODE_NOBLEND, 0);
+        }
+
+        // 項目名
+        UI::DrawTextAt(x1 + SETTINGS_PAD, textY, SETTING_LABELS[i],
+            active ? Config::COL_WHITE() : GetColor(170, 180, 210), SETTINGS_TEXT_SIZE);
+
+        // ◀ ▶
+        const Button& left = Buttons::btnSettingLeft[i];
+        const Button& right = Buttons::btnSettingRight[i];
+        DrawArrow(left, false, UI::IsMouseOver(left));
+        DrawArrow(right, true, UI::IsMouseOver(right));
+
+        // 値（◀ と ▶ の間に表示）
+        const int valueX1 = static_cast<int>(left.x + left.w);
+        const int valueX2 = static_cast<int>(right.x);
+        const int valueCX = (valueX1 + valueX2) / 2;
+        if (i == 1 || i == 2)
+        {
+            // 音量：目盛り 10 個 + パーセント
+            const int volume = (i == 1) ? Settings::bgmVolume : Settings::seVolume;
+            const int barW = valueX2 - valueX1 - SETTINGS_PAD * 2 - static_cast<int>(70 * S);
+            const int segW = barW / Settings::VOLUME_MAX;
+            const int bx = valueX1 + SETTINGS_PAD;
+            const int by1 = y1 + (y2 - y1) / 2 - static_cast<int>(8 * S);
+            const int by2 = by1 + static_cast<int>(16 * S);
+            for (int k = 0; k < Settings::VOLUME_MAX; k++)
+            {
+                const int sx1 = bx + k * segW + 2;
+                const int sx2 = bx + (k + 1) * segW - 2;
+                if (k < volume) DrawBox(sx1, by1, sx2, by2, Config::COL_CYAN(), TRUE);
+                else            DrawBox(sx1, by1, sx2, by2, Config::COL_STAR_OFF(), FALSE);
+            }
+            sprintf_s(buf, "%3d%%", volume * 100 / Settings::VOLUME_MAX);
+            UI::DrawTextAt(bx + barW + static_cast<int>(10 * S), textY, buf, Config::COL_WHITE(), SETTINGS_TEXT_SIZE);
+        }
+        else
+        {
+            const char* value = "";
+            if (i == 0) value = Settings::fullscreen ? "フルスクリーン" : "ウィンドウ";
+            if (i == 3) value = Settings::catFacesForward ? "背中（進む方向）" : "正面（こちら向き）";
+            UI::DrawCenteredText(value, textY, Config::COL_YELLOW(), SETTINGS_TEXT_SIZE, valueCX);
+        }
+    }
+
+    UI::DrawButton(Buttons::btnSettingBack);
+    UI::DrawCenteredText("↑↓：選ぶ　　←→：変更　　ENTER / SPACE：決定　　ESC：戻る",
+        SETTINGS_HINT_Y, Config::COL_GRAY(), HELP_TEXT_SIZE);
+
+    // 右下に、今の設定でゲーム中に見える猫の向きを表示する
+    DrawTitleCat(!Settings::catFacesForward, SETTINGS_CAT_SCREEN_X, SETTINGS_CAT_SCREEN_Y);
+}
+
+// ============================================================
+//  画面が切り替わった直後：最初に選ばれているボタンを決める
+// ============================================================
+void Screens::OnStateEnter(GameState state)
+{
+    switch (state)
+    {
+    case STATE_LEVEL_SELECT:
+        // 最後に遊んだステージ（解放済みなら）から選べるようにする
+        s_levelFocus = Config::LEVEL_UNLOCKED[Game::currentLevel] ? Game::currentLevel : 0;
+        Demo::Stop();
+        break;
+    case STATE_PAUSE:
+        s_pauseFocus = 0; // ゲーム再開
+        break;
+    case STATE_CLEAR:
+    {
+        // 次のステージがあれば「次のステージ」、なければ「もう一度」
+        const bool hasNext = (Game::currentLevel + 1 < Config::LEVEL_COUNT) && Config::LEVEL_UNLOCKED[Game::currentLevel + 1];
+        s_clearFocus = hasNext ? 1 : 0;
+        break;
+    }
+    case STATE_OVER:
+        s_overFocus = 0; // リトライ
+        break;
+    case STATE_SETTINGS:
+        s_settingsFocus = 0;
+        break;
+    case STATE_TITLE:
+        s_exitConfirmOpen = false;
+        Demo::Stop();
+        break;
+    default:
+        break;
+    }
 }
